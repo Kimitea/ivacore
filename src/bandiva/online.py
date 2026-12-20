@@ -13,13 +13,15 @@ Estimation runs inside process(), so do not call it from a real-time audio callb
 """
 import numpy as np
 
+from . import _backend
 from .separate import check_method, estimate, project_back
 from .stft import STFTConfig, analyze_frames, synthesize_frames
 
 
 class OnlineSeparator:
     def __init__(self, fs=16000, method="ss-band-tvg", start=4.0, update=2.0, buffer=8.0,
-                 mode="causal", startup="delayed", config=None, normalize=True):
+                 mode="causal", startup="delayed", config=None, normalize=True,
+                 backend=None):
         check_method(method)
         if mode not in ("causal", "lookahead"):
             raise ValueError("mode must be 'causal' or 'lookahead'")
@@ -32,9 +34,18 @@ class OnlineSeparator:
         self.start_frames = to_frames(start)
         self.update_frames = to_frames(update)
         self.buffer_frames = to_frames(buffer)
+        self.backend = _backend.resolve(backend)
+        self._core = None
+        if self.backend == "rust":
+            self._core = _backend.core.OnlineSeparator(
+                method, self.cfg.nfft, self.cfg.hop, self.start_frames, self.update_frames,
+                self.buffer_frames, mode == "lookahead", startup == "passthrough", normalize)
         self.reset()
 
     def reset(self):
+        if self._core is not None:
+            self._core.reset()
+            return
         half, F = self.cfg.nfft // 2, self.cfg.freqs
         self.W = None
         self._in = np.zeros((half, 2))       # samples not yet consumed by a frame
@@ -54,12 +65,16 @@ class OnlineSeparator:
             raise ValueError("chunk must have shape (samples, 2)")
         if not np.all(np.isfinite(chunk)):
             raise ValueError("chunk contains NaN or infinity")
+        if self._core is not None:
+            return self._core.process(chunk)
         self._n_in += len(chunk)
         self._in = np.concatenate([self._in, chunk])
         return self._consume()
 
     def flush(self):
         """Process the remaining samples, return the tail and reset."""
+        if self._core is not None:
+            return self._core.flush()
         nfft, hop = self.cfg.nfft, self.cfg.hop
         total = self._n_in + nfft
         total += (-(total - nfft)) % hop
@@ -92,7 +107,7 @@ class OnlineSeparator:
         self._hist = np.concatenate([self._hist, X], axis=2)[:, :, -self.buffer_frames:]
         out = [np.zeros((0, 2))]
         if self.W is not None and self.mode == "causal":
-            out.append(self._synthesize(project_back(self.W, X)))
+            out.append(self._synthesize(project_back(self.W, X, "numpy")))
         else:
             self._held.append(X)
             if self.W is None and self.startup == "passthrough":
@@ -110,14 +125,14 @@ class OnlineSeparator:
         # a shorter first run for plain TVG-ISS, as in the evaluated online setup
         n_iter = 60 if self.W is None and self.method == "tvg-iss" else None
         self.W = estimate(X, self.method, W0=self.W, n_iter=n_iter,
-                          normalize=self.normalize)
+                          normalize=self.normalize, backend="numpy")
 
     def _release(self):
         if not self._held:
             return np.zeros((0, 2))
         X = np.concatenate(self._held, axis=2)
         self._held = []
-        return self._synthesize(project_back(self.W, X))
+        return self._synthesize(project_back(self.W, X, "numpy"))
 
     def _synthesize(self, Y):
         w2 = self.cfg.window() ** 2

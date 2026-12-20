@@ -1,0 +1,10 @@
+[package]
+name = "bandiva-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+num-complex = "0.4.6"
+realfft = "3.5.1"

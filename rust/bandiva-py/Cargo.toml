@@ -1,0 +1,16 @@
+[package]
+name = "bandiva-py"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "_core"
+crate-type = ["cdylib"]
+
+[dependencies]
+bandiva-core = { path = "../bandiva-core" }
+num-complex = "0.4.6"
+numpy = "0.30.0"
+pyo3 = { version = "0.30.1", features = ["extension-module", "abi3-py310"] }

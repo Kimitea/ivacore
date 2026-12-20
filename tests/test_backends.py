@@ -1,43 +1,122 @@
-"""Rust/NumPy parity. Activated in v0.2, when the compiled module bandiva._core exists.
-
-The core must expose sweep(W, X, model) and sweep_band(W, X, edges, widths) with the same
-array conventions as bandiva.iss. CI sets BANDIVA_REQUIRE_RUST=1 once rust/ exists, so a
-missing build cannot pass silently.
-"""
-import importlib
-import os
+"""Direct NumPy/Rust comparison of every function, and of the two API surfaces."""
+import inspect
 
 import numpy as np
 import pytest
+import synth
 
-from bandiva import iss
+from bandiva import METHODS, OnlineSeparator, STFTConfig, _backend, estimate, istft, project_back
+from bandiva import separate, stft
 from bandiva.band import make_bands
+from conftest import NUMPY_STAGES
 
-try:
-    core = importlib.import_module("bandiva._core")
-except ImportError:
-    if os.environ.get("BANDIVA_REQUIRE_RUST") == "1":
-        raise
-    pytest.skip("Rust core not built (planned for v0.2)", allow_module_level=True)
+core = _backend.core
+if core is None:
+    pytest.skip("Rust core not built", allow_module_level=True)
 
-
-def data():
-    rng = np.random.default_rng(0)
-    X = rng.standard_normal((129, 2, 50)) + 1j * rng.standard_normal((129, 2, 50))
-    return np.ascontiguousarray(X.astype(np.complex64)), iss.identity(129)
+CFG = STFTConfig(1024, 256)
 
 
-def close(a, b):
-    np.testing.assert_allclose(a, b, rtol=1e-4, atol=1e-6)
+@pytest.fixture(scope="module")
+def mix():
+    return synth.mixture(0, seconds=3.0)[0]
 
 
-@pytest.mark.parametrize("model", ["tvg", "laplace"])
-def test_sweep(model):
-    X, W = data()
-    close(core.sweep(W, X, model), iss.sweep(W, X, model))
+@pytest.fixture(scope="module")
+def X(mix):
+    X = stft(mix, CFG, "numpy")
+    return np.ascontiguousarray((X / np.sqrt(np.mean(np.abs(X) ** 2))).astype(np.complex64))
 
 
-def test_sweep_band():
-    X, W = data()
-    edges, widths = make_bands(129, 16)
-    close(core.sweep_band(W, X, edges, widths), iss.sweep_band(W, X, edges, widths))
+def close(a, b, X, tol=2e-4):
+    """Compare separated images (the scale of W is free)."""
+    ya, yb = (project_back(w, X, "numpy") for w in (a, b))
+    assert np.linalg.norm(ya - yb) <= tol * np.linalg.norm(yb)
+
+
+def both(name, *args, **kw):
+    return getattr(core, name)(*args, **kw), getattr(NUMPY_STAGES, name)(*args, **kw)
+
+
+def test_same_stage_functions_and_arguments():
+    for name, fn in vars(NUMPY_STAGES).items():
+        ref = [p for p in inspect.signature(fn).parameters]
+        got = [p for p in inspect.signature(getattr(core, name)).parameters]
+        if name == "identity":
+            assert len(got) == len(ref)
+        else:
+            assert [p.lower() for p in got] == [p.lower() for p in ref], name
+
+
+@pytest.mark.parametrize("normalized", [True, False])
+@pytest.mark.parametrize("skip_silent", [True, False])
+def test_sweeps(X, normalized, skip_silent):
+    Xs = X.copy()
+    Xs[:, :, 10:40] = 0
+    W = NUMPY_STAGES.identity(X.shape[0])
+    edges, widths = make_bands(X.shape[0], 16)
+    for model in ("tvg", "laplace"):
+        a, b = both("sweep", W, Xs, model, skip_silent=skip_silent, normalized=normalized)
+        np.testing.assert_allclose(a, b, rtol=1e-3, atol=1e-5)
+    a, b = both("sweep_band", W, Xs, edges, widths, skip_silent=skip_silent,
+                normalized=normalized)
+    np.testing.assert_allclose(a, b, rtol=1e-3, atol=1e-5)
+
+
+@pytest.mark.parametrize("normalized", [True, False])
+def test_stages(X, normalized):
+    W, ref = both("subband_split", X, normalized=normalized)
+    close(W, ref, X)
+    close(*both("band_refine", ref, X, normalized=normalized), X)
+    for model in ("laplace", "tvg"):
+        close(*both("auxiva_ip", X, n_iter=10, model=model, normalized=normalized), X)
+
+
+@pytest.mark.parametrize("normalize", [True, False])
+@pytest.mark.parametrize("method", METHODS)
+def test_estimate_cold_and_warm(mix, method, normalize):
+    X = stft(mix, CFG, "numpy")
+    a, b = (estimate(X, method, normalize=normalize, backend=k) for k in ("rust", "numpy"))
+    close(a, b, X, 1e-3)
+    a, b = (estimate(X, method, W0=b, normalize=normalize, backend=k) for k in ("rust", "numpy"))
+    close(a, b, X, 1e-3)
+
+
+@pytest.mark.parametrize("n", [1, 100, 2048, 16001])
+def test_stft_and_project_back(n):
+    x = np.random.default_rng(n).standard_normal((n, 2))
+    X = stft(x, CFG, "numpy")
+    np.testing.assert_allclose(stft(x, CFG, "rust"), X, atol=1e-12)
+    np.testing.assert_allclose(istft(X, CFG, n, "rust"), istft(X, CFG, n, "numpy"), atol=1e-12)
+    W = np.random.default_rng(1).standard_normal((513, 2, 2)).astype(np.complex64)
+    W[0] = 1                                       # a singular bin
+    np.testing.assert_allclose(project_back(W, X, "rust"), project_back(W, X, "numpy"),
+                               rtol=1e-9, atol=1e-12)
+
+
+@pytest.mark.parametrize("method", METHODS)
+def test_separate(mix, method):
+    a, b = (separate(mix, method=method, config=CFG, backend=k) for k in ("rust", "numpy"))
+    assert np.linalg.norm(a - b) <= 1e-3 * np.linalg.norm(b)
+
+
+@pytest.mark.parametrize("startup", ["delayed", "passthrough"])
+@pytest.mark.parametrize("mode", ["causal", "lookahead"])
+def test_online(mix, mode, startup):
+    out = []
+    for name in ("rust", "numpy"):
+        s = OnlineSeparator(start=1.0, update=0.5, buffer=2.0, mode=mode, startup=startup,
+                            config=CFG, backend=name)
+        parts = [s.process(mix[i:i + 700]) for i in range(0, len(mix), 700)]
+        out.append(np.concatenate(parts + [s.flush()]))
+    assert out[0].shape == out[1].shape
+    assert np.linalg.norm(out[0] - out[1]) <= 1e-3 * np.linalg.norm(out[1])
+
+
+def test_errors_match():
+    for name in ("rust", "numpy"):
+        for bad in (np.zeros((5, 3, 4), complex), np.full((5, 2, 4), np.nan + 0j)):
+            with pytest.raises(ValueError):
+                estimate(bad, backend=name)
+        with pytest.raises(ValueError):
+            estimate(np.ones((5, 2, 4), complex), "nope", backend=name)

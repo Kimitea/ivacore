@@ -3,6 +3,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from . import _backend
+
 
 @dataclass(frozen=True)
 class STFTConfig:
@@ -40,8 +42,10 @@ def synthesize_frames(X, cfg):
     return np.fft.irfft(X, n=cfg.nfft, axis=-1) * win * win.sum()
 
 
-def stft(x, cfg=STFTConfig()):
+def stft(x, cfg=STFTConfig(), backend=None):
     """x: (samples, channels) -> (freqs, channels, frames) complex128."""
+    if _backend.resolve(backend) == "rust":
+        return _backend.core.stft(np.asarray(x, dtype=float), cfg.nfft, cfg.hop)
     n = len(x)
     half = cfg.nfft // 2
     total = n + 2 * half
@@ -52,8 +56,11 @@ def stft(x, cfg=STFTConfig()):
     return analyze_frames(frames, cfg).transpose(2, 1, 0)
 
 
-def istft(X, cfg=STFTConfig(), length=None):
+def istft(X, cfg=STFTConfig(), length=None, backend=None):
     """X: (freqs, channels, frames) -> (samples, channels)."""
+    if _backend.resolve(backend) == "rust":
+        y = _backend.core.istft(np.asarray(X, dtype=np.complex128), cfg.nfft, cfg.hop)
+        return y if length is None else y[:length]
     _, M, T = X.shape
     frames = synthesize_frames(X.transpose(2, 1, 0), cfg)
     total = cfg.nfft + (T - 1) * cfg.hop

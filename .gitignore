@@ -4,6 +4,8 @@ __pycache__/
 dist/
 build/
 target/
+*.so
+*.pyd
 *.wav
 .pytest_cache/
 .ruff_cache/

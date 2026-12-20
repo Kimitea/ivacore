@@ -5,9 +5,7 @@ import pytest
 import synth
 
 from bandiva import METHODS, STFTConfig, estimate, project_back, stft
-from bandiva.auxiva_ip import auxiva_ip
 from bandiva.band import make_bands
-from bandiva.iss import identity, sweep, sweep_band
 
 CFG = STFTConfig(1024, 256)
 
@@ -35,10 +33,10 @@ def test_silent_frames_do_not_change_the_solution(X, method):
         same_images(W, estimate(X, method), X, 1e-3)
 
 
-def test_auxiva_tvg_with_silence(X):
+def test_auxiva_tvg_with_silence(X, stages):
     Xs = (X / np.sqrt(np.mean(np.abs(X) ** 2))).astype(np.complex64)
-    W = auxiva_ip(with_silence(Xs), n_iter=50, model="tvg")
-    same_images(W, auxiva_ip(Xs, n_iter=50, model="tvg"), Xs, 1e-3)
+    W = stages.auxiva_ip(np.ascontiguousarray(with_silence(Xs)), n_iter=50, model="tvg")
+    same_images(W, stages.auxiva_ip(Xs, n_iter=50, model="tvg"), Xs, 1e-3)
 
 
 @pytest.mark.parametrize("method", METHODS)
@@ -51,16 +49,16 @@ def test_partly_silent_band(X, method):
 
 
 @pytest.mark.parametrize("stage", ["full", "band"])
-def test_normalisation_alone_keeps_w_bounded(X, stage):
+def test_normalisation_alone_keeps_w_bounded(X, stage, stages):
     """Even if silent frames are counted, the per-sweep normalisation stops the growth."""
     Xs = np.ascontiguousarray(with_silence(X / np.sqrt(np.mean(np.abs(X) ** 2))), np.complex64)
-    W = identity(Xs.shape[0])
+    W = stages.identity(Xs.shape[0], 2)
     edges, widths = make_bands(Xs.shape[0], 16)
     for _ in range(300):
         if stage == "full":
-            W = sweep(W, Xs, skip_silent=False)
+            W = stages.sweep(W, Xs, skip_silent=False)
         else:
-            W = sweep_band(W, Xs, edges, widths, skip_silent=False)
+            W = stages.sweep_band(W, Xs, edges, widths, skip_silent=False)
     assert W.dtype == np.complex64
     assert np.abs(W).max() < 1e6
     power = (np.abs(W @ Xs) ** 2)[:, :, : X.shape[2]].mean((0, 2))

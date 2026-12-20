@@ -1,7 +1,8 @@
 # bandiva (provisional name, not released)
 
 Blind source separation for **2 microphones and 2 sources**, batch and block-online.
-NumPy only.
+Core in Rust, with a NumPy reference implementation that gives the same results; the only
+Python dependency is NumPy.
 
 ```python
 import bandiva
@@ -12,6 +13,13 @@ out = [s.process(chunk) for chunk in chunks] + [s.flush()]
 ```
 
 Command line (needs `bandiva[io]`): `bandiva mix.wav out [--online]`
+
+Both versions have the same methods and options. `backend="rust"` (default when built) or
+`backend="numpy"`; `bandiva.set_backend(...)` or the environment variable `BANDIVA_BACKEND`
+sets the default. `normalize=False` (`--no-normalize`) turns off the per-iteration rescaling.
+
+Building from source needs a Rust toolchain (https://rustup.rs). The Rust core can also be used
+on its own (`rust/bandiva-core`). A C ABI and WASM are designed for but not implemented.
 
 ## Methods
 | name | what it is |

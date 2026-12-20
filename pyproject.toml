@@ -1,6 +1,6 @@
 [build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
+requires = ["maturin>=1.7,<2"]
+build-backend = "maturin"
 
 [project]
 name = "bandiva"
@@ -19,8 +19,11 @@ test = ["pytest", "scipy", "pyroomacoustics", "soundfile"]
 [project.scripts]
 bandiva = "bandiva.cli:main"
 
-[tool.hatch.build.targets.wheel]
-packages = ["src/bandiva"]
+[tool.maturin]
+python-source = "src"
+module-name = "bandiva._core"
+manifest-path = "rust/bandiva-py/Cargo.toml"
+features = ["pyo3/extension-module"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
