@@ -39,11 +39,12 @@ def sounding_frames(X):
     return (np.abs(X) ** 2).sum((0, 1)) > FLOOR
 
 
-def sweep(W, X, model="tvg", skip_silent=True, return_factor=False):
+def sweep(W, X, model="tvg", skip_silent=True, return_factor=False, normalized=True):
     """One sweep with a variance shared by all bins of X. model: "tvg" or "laplace".
 
     skip_silent=False counts silent frames in the TVG average (only used by tests).
     return_factor=True also returns the factor (M,) that normalize() applied to each output.
+    normalized=False leaves the scale of the outputs as the update produced it.
     """
     F, M, T = X.shape
     Y = W @ X
@@ -65,12 +66,14 @@ def sweep(W, X, model="tvg", skip_silent=True, return_factor=False):
         num = np.einsum("mt,fmt,ft->fm", ph, Y, Yk.conj(), optimize=True) / n
         den = np.einsum("mt,ft->fm", ph, np.abs(Yk) ** 2, optimize=True) / n
         W, Y = _steer(W, Y, k, num, den)
-    W, c = normalize(W, Y, sounding_frames(X), return_factor=True)
+    c = np.ones(M, np.float32)
+    if normalized:
+        W, c = normalize(W, Y, sounding_frames(X), return_factor=True)
     W = W.astype(np.complex64)
     return (W, c) if return_factor else W
 
 
-def sweep_band(W, X, edges, widths, skip_silent=True):
+def sweep_band(W, X, edges, widths, skip_silent=True, normalized=True):
     """One sweep with a time-varying variance per frequency band."""
     _, M, _ = X.shape
     Y = W @ X
@@ -86,4 +89,6 @@ def sweep_band(W, X, edges, widths, skip_silent=True):
         num = np.einsum("fmt,fmt,ft->fm", ph, Y, Yk.conj(), optimize=True) / n
         den = np.einsum("fmt,ft->fm", ph, np.abs(Yk) ** 2, optimize=True) / n
         W, Y = _steer(W, Y, k, num, den)
-    return normalize(W, Y, sounding_frames(X)).astype(np.complex64)
+    if normalized:
+        W = normalize(W, Y, sounding_frames(X))
+    return W.astype(np.complex64)

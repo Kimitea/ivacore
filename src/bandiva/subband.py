@@ -13,7 +13,7 @@ def subband_starts(F, th_w=4, th_d=2):
     return starts, width
 
 
-def subband_split(X, W0=None, n_iter=6, th_w=4, th_d=2):
+def subband_split(X, W0=None, n_iter=6, th_w=4, th_d=2, normalized=True):
     """Process overlapping subbands from high to low frequency."""
     F, M, _ = X.shape
     W = identity(F, M) if W0 is None else W0.copy()
@@ -24,7 +24,7 @@ def subband_split(X, W0=None, n_iter=6, th_w=4, th_d=2):
         Ws = W[sl].copy()
         total = np.ones(M)
         for _ in range(n_iter):
-            Ws, c = sweep(Ws, Xs, return_factor=True)
+            Ws, c = sweep(Ws, Xs, return_factor=True, normalized=normalized)
             total *= c
         # Undo the normalisation before handing over: bins shared with the next subband must
         # keep their scale relative to the bins that have not been processed yet.

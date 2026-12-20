@@ -10,10 +10,10 @@ def make_bands(F, n_bands):
     return edges, np.diff(np.append(edges, F))
 
 
-def band_refine(W, X, levels=(16, 64, 256), n_iter=3):
+def band_refine(W, X, levels=(16, 64, 256), n_iter=3, normalized=True):
     F = X.shape[0]
     for n_bands in levels:
         edges, widths = make_bands(F, n_bands)
         for _ in range(n_iter):
-            W = sweep_band(W, X, edges, widths)
+            W = sweep_band(W, X, edges, widths, normalized=normalized)
     return W

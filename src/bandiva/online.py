@@ -19,7 +19,7 @@ from .stft import STFTConfig, analyze_frames, synthesize_frames
 
 class OnlineSeparator:
     def __init__(self, fs=16000, method="ss-band-tvg", start=4.0, update=2.0, buffer=8.0,
-                 mode="causal", startup="delayed", config=None):
+                 mode="causal", startup="delayed", config=None, normalize=True):
         check_method(method)
         if mode not in ("causal", "lookahead"):
             raise ValueError("mode must be 'causal' or 'lookahead'")
@@ -27,6 +27,7 @@ class OnlineSeparator:
             raise ValueError("startup must be 'delayed' or 'passthrough'")
         self.cfg = config or STFTConfig.for_sample_rate(fs)
         self.method, self.mode, self.startup = method, mode, startup
+        self.normalize = normalize
         to_frames = lambda s: max(1, int(s * fs / self.cfg.hop))
         self.start_frames = to_frames(start)
         self.update_frames = to_frames(update)
@@ -108,7 +109,8 @@ class OnlineSeparator:
         X = self._hist.astype(np.complex64)
         # a shorter first run for plain TVG-ISS, as in the evaluated online setup
         n_iter = 60 if self.W is None and self.method == "tvg-iss" else None
-        self.W = estimate(X, self.method, W0=self.W, n_iter=n_iter)
+        self.W = estimate(X, self.method, W0=self.W, n_iter=n_iter,
+                          normalize=self.normalize)
 
     def _release(self):
         if not self._held:

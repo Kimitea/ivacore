@@ -4,7 +4,7 @@ import numpy as np
 from .iss import identity, normalize, sounding_frames
 
 
-def auxiva_ip(X, W0=None, n_iter=100, model="laplace"):
+def auxiva_ip(X, W0=None, n_iter=100, model="laplace", normalized=True):
     X = X.astype(np.complex128)
     F, M, T = X.shape
     W = (identity(F, M) if W0 is None else W0).astype(np.complex128)
@@ -28,5 +28,6 @@ def auxiva_ip(X, W0=None, n_iter=100, model="laplace"):
             w = np.linalg.solve(W @ V, np.broadcast_to(eye[:, s:s + 1], (F, M, 1)))[..., 0]
             power = np.einsum("fm,fmn,fn->f", w.conj(), V, w).real
             W[:, s] = (w / np.sqrt(np.maximum(power, 1e-30))[:, None]).conj()
-        W = normalize(W, W @ X, sounding)
+        if normalized:
+            W = normalize(W, W @ X, sounding)
     return W.astype(np.complex64)

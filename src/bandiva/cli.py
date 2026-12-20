@@ -13,6 +13,8 @@ def main(argv=None):
     p.add_argument("prefix", help="writes PREFIX_1.wav and PREFIX_2.wav")
     p.add_argument("--method", choices=METHODS, default="ss-band-tvg")
     p.add_argument("--online", action="store_true", help="block-online processing")
+    p.add_argument("--no-normalize", dest="normalize", action="store_false",
+                   help="do not rescale the outputs after every iteration")
     args = p.parse_args(argv)
     try:
         import soundfile as sf
@@ -22,10 +24,10 @@ def main(argv=None):
     if x.shape[1] != 2:
         p.error(f"input has {x.shape[1]} channel(s); exactly 2 are required")
     if args.online:
-        s = OnlineSeparator(fs=fs, method=args.method)
+        s = OnlineSeparator(fs=fs, method=args.method, normalize=args.normalize)
         y = np.concatenate([s.process(x), s.flush()])
     else:
-        y = separate(x, fs, args.method)
+        y = separate(x, fs, args.method, normalize=args.normalize)
     for k in range(2):
         sf.write(f"{args.prefix}_{k + 1}.wav", y[:, k], fs, subtype="FLOAT")
 

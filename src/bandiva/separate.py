@@ -16,38 +16,41 @@ def check_method(method):
         raise ValueError(f"unknown method {method!r}; choose from {METHODS}")
 
 
-def _sweeps(W, X, n, model="tvg"):
+def _sweeps(W, X, n, model, normalized):
     for _ in range(n):
-        W = sweep(W, X, model)
+        W = sweep(W, X, model, normalized=normalized)
     return W
 
 
-def _run(X, method, W, n_iter):
+def _run(X, method, W, n_iter, normalized):
     """X is already normalised; W is None for a cold start."""
     F, M, _ = X.shape
     cold = W is None
     if method == "ss-band-tvg":
         if cold:
-            W = subband_split(X, n_iter=6 if n_iter is None else n_iter)
+            W = subband_split(X, n_iter=6 if n_iter is None else n_iter, normalized=normalized)
         else:
-            W = _sweeps(W, X, 5 if n_iter is None else n_iter)
-        return band_refine(W, X, n_iter=3 if cold else 2)
+            W = _sweeps(W, X, 5 if n_iter is None else n_iter, "tvg", normalized)
+        return band_refine(W, X, n_iter=3 if cold else 2, normalized=normalized)
     if method == "ss-tvg":
         if cold:
-            return subband_split(X, n_iter=20 if n_iter is None else n_iter)
-        return _sweeps(W, X, 20 if n_iter is None else n_iter)
+            return subband_split(X, n_iter=20 if n_iter is None else n_iter, normalized=normalized)
+        return _sweeps(W, X, 20 if n_iter is None else n_iter, "tvg", normalized)
     if method == "auxiva":
-        return auxiva_ip(X, W, (100 if cold else 20) if n_iter is None else n_iter)
+        n = (100 if cold else 20) if n_iter is None else n_iter
+        return auxiva_ip(X, W, n, normalized=normalized)
     model = "laplace" if method == "laplace-iss" else "tvg"
     if n_iter is None:
         n_iter = 160 if cold else 20
-    return _sweeps(identity(F, M) if cold else W, X, n_iter, model)
+    return _sweeps(identity(F, M) if cold else W, X, n_iter, model, normalized)
 
 
-def estimate(X, method="ss-band-tvg", W0=None, n_iter=None):
+def estimate(X, method="ss-band-tvg", W0=None, n_iter=None, normalize=True):
     """Estimate the demixing matrices of an STFT X (freqs, 2, frames) -> W (freqs, 2, 2).
 
     W0 warm-starts from an earlier solution. n_iter sets the sweeps of the main stage.
+    normalize rescales the outputs to unit power after every iteration (numerical safety only;
+    it does not change the separation).
     The scale of W is arbitrary; use project_back to obtain source images.
     """
     check_method(method)
@@ -63,7 +66,7 @@ def estimate(X, method="ss-band-tvg", W0=None, n_iter=None):
         return identity(X.shape[0]) if W0 is None else W0.copy()
     Xn = np.ascontiguousarray((X / scale).astype(np.complex64))
     W = None if W0 is None else (W0 * np.float32(scale)).astype(np.complex64)
-    return (_run(Xn, method, W, n_iter) / np.float32(scale)).astype(np.complex64)
+    return (_run(Xn, method, W, n_iter, normalize) / np.float32(scale)).astype(np.complex64)
 
 
 def project_back(W, X):
@@ -82,12 +85,12 @@ def project_back(W, X):
     return Y
 
 
-def separate(x, fs=16000, method="ss-band-tvg", config=None, n_iter=None):
+def separate(x, fs=16000, method="ss-band-tvg", config=None, n_iter=None, normalize=True):
     """x: (samples, 2) waveform -> (samples, 2) separated source images at microphone 0."""
     x = np.asarray(x, dtype=float)
     if x.ndim != 2 or x.shape[1] != 2 or len(x) == 0:
         raise ValueError("x must have shape (samples, 2)")
     cfg = config or STFTConfig.for_sample_rate(fs)
     X = stft(x, cfg)
-    W = estimate(X, method, n_iter=n_iter)
+    W = estimate(X, method, n_iter=n_iter, normalize=normalize)
     return istft(project_back(W, X), cfg, length=len(x))
