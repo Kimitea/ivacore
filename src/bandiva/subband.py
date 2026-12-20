@@ -22,7 +22,11 @@ def subband_split(X, W0=None, n_iter=6, th_w=4, th_d=2):
         sl = slice(s, s + width)
         Xs = np.ascontiguousarray(X[sl])
         Ws = W[sl].copy()
+        total = np.ones(M)
         for _ in range(n_iter):
-            Ws = sweep(Ws, Xs)
-        W[sl] = Ws
+            Ws, c = sweep(Ws, Xs, return_factor=True)
+            total *= c
+        # Undo the normalisation before handing over: bins shared with the next subband must
+        # keep their scale relative to the bins that have not been processed yet.
+        W[sl] = Ws / total.astype(np.float32)[:, None]
     return W

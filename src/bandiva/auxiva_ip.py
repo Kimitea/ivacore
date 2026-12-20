@@ -1,7 +1,7 @@
 """Plain AuxIVA with iterative projection (IP)."""
 import numpy as np
 
-from .iss import identity
+from .iss import identity, normalize, sounding_frames
 
 
 def auxiva_ip(X, W0=None, n_iter=100, model="laplace"):
@@ -10,6 +10,7 @@ def auxiva_ip(X, W0=None, n_iter=100, model="laplace"):
     W = (identity(F, M) if W0 is None else W0).astype(np.complex128)
     Xh = X.conj().swapaxes(1, 2)
     eye = np.eye(M)
+    sounding = sounding_frames(X)
     for _ in range(n_iter):
         r = np.linalg.norm(W @ X, axis=0)
         r = 2.0 * r if model == "laplace" else r ** 2 / F
@@ -27,4 +28,5 @@ def auxiva_ip(X, W0=None, n_iter=100, model="laplace"):
             w = np.linalg.solve(W @ V, np.broadcast_to(eye[:, s:s + 1], (F, M, 1)))[..., 0]
             power = np.einsum("fm,fmn,fn->f", w.conj(), V, w).real
             W[:, s] = (w / np.sqrt(np.maximum(power, 1e-30))[:, None]).conj()
+        W = normalize(W, W @ X, sounding)
     return W.astype(np.complex64)
