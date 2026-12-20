@@ -1,0 +1,57 @@
+"""Deterministic synthetic mixtures (no data download needed)."""
+import numpy as np
+
+FS = 16000
+
+
+def source(rng, n):
+    """Speech-like signal: coloured noise with syllable-rate, band-wise envelopes."""
+    spec = np.fft.rfft(rng.standard_normal(n))
+    f = np.fft.rfftfreq(n, 1 / FS)
+    y = np.zeros(n)
+    t = np.arange(n)
+    # loudness varies together across bands (as in speech), with some band-wise variation
+    common = rng.gamma(0.3, 1.0, n // 2000 + 2)
+    for lo, hi in ((60, 500), (500, 1500), (1500, 3500), (3500, 8000)):
+        band = np.fft.irfft(spec * ((f >= lo) & (f < hi)), n)
+        knots = common * rng.gamma(4.0, 0.25, len(common))
+        env = np.interp(t, np.arange(len(knots)) * 2000, knots)
+        y += band * env * (500 / (lo + 440))
+    return y / np.std(y)
+
+
+def rir(rng, rt60, delay):
+    n = int(rt60 * FS)
+    h = rng.standard_normal(n) * np.exp(-6.9 * np.arange(n) / n) * 0.05
+    h[:delay] = 0
+    h[delay] = 1.0
+    return h
+
+
+def mixture(seed=0, seconds=8.0, rt60=0.15):
+    """Returns mixture (n, 2) and the two source images at microphone 0 (2, n)."""
+    rng = np.random.default_rng(seed)
+    n = int(seconds * FS)
+    delays = ((20, 23), (24, 20))
+    images = []
+    for k in range(2):
+        s = source(rng, n)
+        nfft = 1 << int(np.ceil(np.log2(n + int(rt60 * FS))))
+        S = np.fft.rfft(s, nfft)
+        images.append(np.stack(
+            [np.fft.irfft(S * np.fft.rfft(rir(rng, rt60, delays[k][m]), nfft), nfft)[:n]
+             for m in range(2)], axis=1))
+    return images[0] + images[1], np.stack([im[:, 0] for im in images])
+
+
+def si_sdr(est, ref):
+    a = est @ ref / (ref @ ref)
+    return 10 * np.log10(np.sum((a * ref) ** 2) / np.sum((est - a * ref) ** 2))
+
+
+def improvement(y, mix, refs):
+    """Mean SI-SDR improvement over the unprocessed microphone 0, best permutation."""
+    before = np.mean([si_sdr(mix[:, 0], r) for r in refs])
+    after = max(np.mean([si_sdr(y[:, p[k]], refs[k]) for k in range(2)])
+                for p in ((0, 1), (1, 0)))
+    return after - before

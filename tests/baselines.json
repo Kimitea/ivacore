@@ -1,0 +1,12 @@
+{
+ "ss-band-tvg/batch": 20.61,
+ "ss-band-tvg/online": 15.12,
+ "ss-tvg/batch": 20.39,
+ "ss-tvg/online": 12.45,
+ "tvg-iss/batch": 19.88,
+ "tvg-iss/online": 11.65,
+ "laplace-iss/batch": 18.53,
+ "laplace-iss/online": 13.35,
+ "auxiva/batch": 18.53,
+ "auxiva/online": 13.35
+}

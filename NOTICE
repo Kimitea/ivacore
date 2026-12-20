@@ -1,0 +1,7 @@
+bandiva
+Copyright: (not yet decided)
+
+The subband-splitting method is an independent implementation of
+K. Matsumoto and K. Yatabe, "Subband splitting: simple, efficient and effective technique
+for solving block permutation problem in determined blind source separation",
+arXiv:2409.09294.

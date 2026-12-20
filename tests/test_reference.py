@@ -1,0 +1,68 @@
+"""The package must agree with the frozen research code and with pyroomacoustics."""
+import numpy as np
+import pyroomacoustics as pra
+import pytest
+import research_bandtvg as R
+import research_online as RO
+import synth
+
+from bandiva import OnlineSeparator, STFTConfig, project_back, stft
+from bandiva.auxiva_ip import auxiva_ip
+from bandiva.band import band_refine
+from bandiva.iss import identity, sweep
+from bandiva.separate import estimate
+from bandiva.subband import subband_split
+
+CFG = STFTConfig(2048, 512)
+
+
+@pytest.fixture(scope="module")
+def X():
+    mix, _ = synth.mixture(0)
+    X = stft(mix, CFG)
+    return np.ascontiguousarray((X / np.sqrt(np.mean(np.abs(X) ** 2))).astype(np.complex64))
+
+
+def close(W1, W2, X, tol=1e-4):
+    """Compare separated images, which do not depend on the scale of W."""
+    a, b = project_back(W1, X), project_back(W2, X)
+    assert np.linalg.norm(a - b) <= tol * np.linalg.norm(b)
+
+
+def test_stages(X):
+    F = X.shape[0]
+    W = subband_split(X)
+    close(W, R.subband_split(X), X)
+    close(band_refine(W, X), R.band_refine(W, X), X)
+    close(sweep(identity(F), X), R.sweep_tvg(identity(F), X), X)
+    # estimate() leaves out near-silent frames; the research code used all of them
+    power = (np.abs(X) ** 2).mean((0, 1))
+    Xk = X[:, :, power > 1e-6 * power.mean()]
+    close(estimate(X, "ss-band-tvg"), R.separate(Xk / np.sqrt(np.mean(np.abs(Xk) ** 2))), X)
+
+
+@pytest.mark.parametrize("model,pra_model", [("laplace", "laplace"), ("tvg", "gauss")])
+def test_auxiva_matches_pyroomacoustics(X, model, pra_model):
+    Xt = X.transpose(2, 0, 1).astype(np.complex128)
+    _, W = pra.bss.auxiva(Xt, n_iter=10, model=pra_model, proj_back=False, return_filters=True)
+    close(auxiva_ip(X, n_iter=10, model=model), W.astype(np.complex64), X)
+
+
+@pytest.mark.parametrize("mode", ["causal", "lookahead"])
+def test_online_matches_research(mode):
+    mix, _ = synth.mixture(1)
+    cfg = CFG
+    X = stft(mix, cfg)
+    scale = np.sqrt(np.mean(np.abs(X) ** 2))
+    X32 = np.ascontiguousarray((X / scale).astype(np.complex64))
+    hop_s = cfg.hop / 16000
+    start, update, buffer = 60, 30, 100   # frames
+    Y, _ = RO.run_online(X32, RO.make_updater("ssband_first"), update, buffer, start,
+                         causal=mode == "causal")
+    s = OnlineSeparator(method="ss-band-tvg", start=start * hop_s, update=update * hop_s,
+                        buffer=buffer * hop_s, mode=mode, config=cfg)
+    out = np.concatenate([s.process(mix), s.flush()])
+    from bandiva import istft
+    ref = istft(Y * scale, cfg, length=len(mix))
+    # the research loop normalises the whole signal once, the package each buffer
+    assert np.linalg.norm(out - ref) <= 0.05 * np.linalg.norm(ref)

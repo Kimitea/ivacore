@@ -1,0 +1,44 @@
+# bandiva (provisional name, not released)
+
+Blind source separation for **2 microphones and 2 sources**, batch and block-online.
+NumPy only.
+
+```python
+import bandiva
+y = bandiva.separate(x, fs)          # x: (samples, 2) -> y: (samples, 2)
+
+s = bandiva.OnlineSeparator(fs=16000)
+out = [s.process(chunk) for chunk in chunks] + [s.flush()]
+```
+
+Command line (needs `bandiva[io]`): `bandiva mix.wav out [--online]`
+
+## Methods
+| name | what it is |
+|---|---|
+| `ss-band-tvg` (default) | subband splitting, then band-wise time-varying variance refinement |
+| `ss-tvg` | subband splitting with TVG-ISS |
+| `tvg-iss`, `laplace-iss` | ISS |
+| `auxiva` | plain AuxIVA (iterative projection, Laplace) |
+
+## STFT domain
+`estimate(X, method)` takes `(freqs, 2, frames)` and returns `W` `(freqs, 2, 2)`;
+`project_back(W, X)` gives the source images at microphone 0.
+
+## Limitations
+- 2 channels and 2 sources only. No noise suppression, no moving sources.
+- Evaluated at 16 kHz. At 10 dB SNR the band refinement gave almost no gain.
+- Online mode is **not low latency**: 512 ms window and nothing before the first estimate
+  (4 s). Estimation runs inside `process()`; keep it off the audio thread.
+- Output order of the two sources is arbitrary.
+- The `ss-*` methods assume that each source gets louder and quieter roughly together across
+  frequencies (speech does). On signals whose bands vary independently they did much worse than
+  `tvg-iss`.
+
+## Related work
+Subband splitting: Matsumoto & Yatabe, arXiv:2409.09294. Band-wise variance models and
+subband IVA have prior work (e.g. Ikeshita et al., EUSIPCO 2017); no novelty is claimed.
+
+## Development
+    pip install -e ".[test]" && pytest
+License: Apache-2.0.

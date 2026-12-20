@@ -1,0 +1,32 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "bandiva"
+version = "0.1.0.dev0"
+description = "Determined 2-channel blind source separation (AuxIVA, ISS, subband splitting, Band-TVG), batch and block-online"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24"]
+
+[project.optional-dependencies]
+io = ["soundfile"]
+test = ["pytest", "scipy", "pyroomacoustics", "soundfile"]
+
+[project.scripts]
+bandiva = "bandiva.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bandiva"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests", "tests/reference"]
+filterwarnings = ["error::RuntimeWarning"]
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["tests/reference"]
