@@ -85,7 +85,7 @@ impl OnlineSeparator {
 
     /// `chunk`: `[sample][2]`, any length. Returns whatever output is ready.
     pub fn process(&mut self, chunk: &[f64]) -> Result<Vec<f64>, Error> {
-        if chunk.len() % 2 != 0 {
+        if !chunk.len().is_multiple_of(2) {
             return Err(Error("chunk must have shape (samples, 2)"));
         }
         if chunk.iter().any(|v| !v.is_finite()) {

@@ -4,11 +4,20 @@ import inspect
 import numpy as np
 import pytest
 import synth
-
-from bandiva import METHODS, OnlineSeparator, STFTConfig, _backend, estimate, istft, project_back
-from bandiva import separate, stft
-from bandiva.band import make_bands
 from conftest import NUMPY_STAGES
+
+from bandiva import (
+    METHODS,
+    OnlineSeparator,
+    STFTConfig,
+    _backend,
+    estimate,
+    istft,
+    project_back,
+    separate,
+    stft,
+)
+from bandiva.band import make_bands
 
 core = _backend.core
 if core is None:

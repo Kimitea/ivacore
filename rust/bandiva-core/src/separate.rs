@@ -154,7 +154,7 @@ pub fn project_back(w: &[C32], x: &[C64], d: Dims) -> Vec<C64> {
 
 /// Waveform in, source images at microphone 0 out. `x` and the result are `[sample][2]`.
 pub fn separate(x: &[f64], config: StftConfig, o: EstimateOptions) -> Result<Vec<f64>, Error> {
-    if x.is_empty() || x.len() % 2 != 0 {
+    if x.is_empty() || !x.len().is_multiple_of(2) {
         return Err(Error("x must have shape (samples, 2)"));
     }
     let n = x.len() / 2;

@@ -19,7 +19,12 @@ impl Default for StftConfig {
 
 impl StftConfig {
     pub fn new(nfft: usize, hop: usize) -> Result<Self, Error> {
-        if nfft < 4 || nfft % 2 != 0 || hop < 1 || hop > nfft / 2 || nfft % hop != 0 {
+        if nfft < 4
+            || !nfft.is_multiple_of(2)
+            || hop < 1
+            || hop > nfft / 2
+            || !nfft.is_multiple_of(hop)
+        {
             return Err(Error("nfft must be even, hop must divide nfft and be at most nfft/2"));
         }
         Ok(StftConfig { nfft, hop })
