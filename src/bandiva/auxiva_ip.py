@@ -14,8 +14,13 @@ def auxiva_ip(X, W0=None, n_iter=100, model="laplace"):
         r = np.linalg.norm(W @ X, axis=0)
         r = 2.0 * r if model == "laplace" else r ** 2 / F
         r_inv = 1.0 / np.maximum(r, 1e-15)
+        n = np.full(M, T)
+        if model == "tvg":  # silent frames are not counted (see iss.sweep)
+            active = r > 1e-15
+            r_inv = np.where(active, r_inv, 0)
+            n = np.maximum(active.sum(1), 1)
         for s in range(M):
-            V = (X * r_inv[None, None, s]) @ Xh / T
+            V = (X * r_inv[None, None, s]) @ Xh / n[s]
             # relative diagonal loading keeps silent or rank-deficient bins solvable
             load = 1e-12 * np.trace(V, axis1=1, axis2=2).real + 1e-30
             V = V + load[:, None, None] * eye

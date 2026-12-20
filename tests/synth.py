@@ -4,17 +4,21 @@ import numpy as np
 FS = 16000
 
 
-def source(rng, n):
-    """Speech-like signal: coloured noise with syllable-rate, band-wise envelopes."""
+def source(rng, n, independent=False):
+    """Speech-like signal: coloured noise with syllable-rate, band-wise envelopes.
+
+    independent=True makes the loudness of the four bands unrelated to each other, which is
+    much harder for separation (a known weakness of subband splitting)."""
     spec = np.fft.rfft(rng.standard_normal(n))
     f = np.fft.rfftfreq(n, 1 / FS)
     y = np.zeros(n)
     t = np.arange(n)
     # loudness varies together across bands (as in speech), with some band-wise variation
-    common = rng.gamma(0.3, 1.0, n // 2000 + 2)
+    common = (np.ones if independent else lambda m: rng.gamma(0.3, 1.0, m))(n // 2000 + 2)
     for lo, hi in ((60, 500), (500, 1500), (1500, 3500), (3500, 8000)):
         band = np.fft.irfft(spec * ((f >= lo) & (f < hi)), n)
-        knots = common * rng.gamma(4.0, 0.25, len(common))
+        knots = (rng.gamma(0.3, 1.0, len(common)) if independent
+                 else common * rng.gamma(4.0, 0.25, len(common)))
         env = np.interp(t, np.arange(len(knots)) * 2000, knots)
         y += band * env * (500 / (lo + 440))
     return y / np.std(y)
@@ -28,14 +32,14 @@ def rir(rng, rt60, delay):
     return h
 
 
-def mixture(seed=0, seconds=8.0, rt60=0.15):
+def mixture(seed=0, seconds=8.0, rt60=0.15, independent=False):
     """Returns mixture (n, 2) and the two source images at microphone 0 (2, n)."""
     rng = np.random.default_rng(seed)
     n = int(seconds * FS)
     delays = ((20, 23), (24, 20))
     images = []
     for k in range(2):
-        s = source(rng, n)
+        s = source(rng, n, independent)
         nfft = 1 << int(np.ceil(np.log2(n + int(rt60 * FS))))
         S = np.fft.rfft(s, nfft)
         images.append(np.stack(

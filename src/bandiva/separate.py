@@ -7,6 +7,7 @@ from .iss import identity, sweep
 from .stft import STFTConfig, istft, stft
 from .subband import subband_split
 
+MIN_FRAMES = 4
 METHODS = ("ss-band-tvg", "ss-tvg", "tvg-iss", "laplace-iss", "auxiva")
 
 
@@ -55,13 +56,11 @@ def estimate(X, method="ss-band-tvg", W0=None, n_iter=None):
         raise ValueError("X must have shape (freqs, 2, frames); only 2 channels are supported")
     if not np.all(np.isfinite(X)):
         raise ValueError("X contains NaN or infinity")
-    scale = float(np.sqrt(np.mean(np.abs(X) ** 2)))
-    if scale == 0.0:
-        return identity(X.shape[0]) if W0 is None else W0.copy()
-    # near-silent frames (60 dB below average) would get enormous TVG weights and make the
-    # iteration diverge, so they are left out of the estimation
     power = (np.abs(X) ** 2).mean((0, 1))
-    X = X[:, :, power > 1e-6 * power.mean()]
+    scale = float(np.sqrt(power.mean()))
+    # with only a few frames that contain sound, a 2x2 filter is not determined
+    if scale == 0.0 or (power > 1e-10 * power.mean()).sum() < MIN_FRAMES:
+        return identity(X.shape[0]) if W0 is None else W0.copy()
     Xn = np.ascontiguousarray((X / scale).astype(np.complex64))
     W = None if W0 is None else (W0 * np.float32(scale)).astype(np.complex64)
     return (_run(Xn, method, W, n_iter) / np.float32(scale)).astype(np.complex64)

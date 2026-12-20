@@ -35,10 +35,7 @@ def test_stages(X):
     close(W, R.subband_split(X), X)
     close(band_refine(W, X), R.band_refine(W, X), X)
     close(sweep(identity(F), X), R.sweep_tvg(identity(F), X), X)
-    # estimate() leaves out near-silent frames; the research code used all of them
-    power = (np.abs(X) ** 2).mean((0, 1))
-    Xk = X[:, :, power > 1e-6 * power.mean()]
-    close(estimate(X, "ss-band-tvg"), R.separate(Xk / np.sqrt(np.mean(np.abs(Xk) ** 2))), X)
+    close(estimate(X, "ss-band-tvg"), R.separate(X), X)
 
 
 @pytest.mark.parametrize("model,pra_model", [("laplace", "laplace"), ("tvg", "gauss")])

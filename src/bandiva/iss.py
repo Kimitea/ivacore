@@ -29,27 +29,36 @@ def sweep(W, X, model="tvg"):
     for k in range(M):
         r = (np.abs(Y) ** 2).sum(0)
         if model == "tvg":
-            ph = F / np.maximum(r, FLOOR)
+            # The TVG weight F/r does not depend on the scale of W, so a silent frame (r = 0)
+            # adds nothing to num and den. It must not be counted in the mean either, or
+            # den_kk stays below 1 and W grows by the same factor in every sweep.
+            active = r > FLOOR
+            ph = np.where(active, F / np.maximum(r, FLOOR), 0)
+            n = np.maximum(active.sum(1), 1).astype(np.float32)          # (M,)
         else:
             ph = 0.5 / np.maximum(np.sqrt(r), FLOOR)
+            n = T
         ph = ph.astype(np.float32)
         Yk = Y[:, k]
-        num = np.einsum("mt,fmt,ft->fm", ph, Y, Yk.conj(), optimize=True) / T
-        den = np.einsum("mt,ft->fm", ph, np.abs(Yk) ** 2, optimize=True) / T
+        num = np.einsum("mt,fmt,ft->fm", ph, Y, Yk.conj(), optimize=True) / n
+        den = np.einsum("mt,ft->fm", ph, np.abs(Yk) ** 2, optimize=True) / n
         W, Y = _steer(W, Y, k, num, den)
     return W.astype(np.complex64)
 
 
 def sweep_band(W, X, edges, widths):
     """One sweep with a time-varying variance per frequency band."""
-    _, M, T = X.shape
+    _, M, _ = X.shape
     Y = W @ X
     for k in range(M):
         a = np.abs(Y) ** 2
         r = np.repeat(np.add.reduceat(a, edges, axis=0), widths, axis=0)
-        ph = (np.repeat(widths, widths)[:, None, None] / np.maximum(r, FLOOR)).astype(np.float32)
+        active = r > FLOOR                     # silent in this band: not counted (see sweep)
+        ph = np.repeat(widths, widths)[:, None, None] / np.maximum(r, FLOOR)
+        ph = np.where(active, ph, 0).astype(np.float32)
+        n = np.maximum(active.sum(2), 1).astype(np.float32)          # (F, M)
         Yk = Y[:, k]
-        num = np.einsum("fmt,fmt,ft->fm", ph, Y, Yk.conj(), optimize=True) / T
-        den = np.einsum("fmt,ft->fm", ph, np.abs(Yk) ** 2, optimize=True) / T
+        num = np.einsum("fmt,fmt,ft->fm", ph, Y, Yk.conj(), optimize=True) / n
+        den = np.einsum("fmt,ft->fm", ph, np.abs(Yk) ** 2, optimize=True) / n
         W, Y = _steer(W, Y, k, num, den)
     return W.astype(np.complex64)

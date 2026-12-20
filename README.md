@@ -31,9 +31,10 @@ Command line (needs `bandiva[io]`): `bandiva mix.wav out [--online]`
 - Online mode is **not low latency**: 512 ms window and nothing before the first estimate
   (4 s). Estimation runs inside `process()`; keep it off the audio thread.
 - Output order of the two sources is arbitrary.
-- The `ss-*` methods assume that each source gets louder and quieter roughly together across
-  frequencies (speech does). On signals whose bands vary independently they did much worse than
-  `tvg-iss`.
+- The `ss-*` methods can fail when the frequency bands of a source get louder and quieter
+  independently of each other: on such synthetic signals the **subband-splitting (SS) stage**
+  swapped the source order between bands. The band refinement was not the cause (started from
+  `tvg-iss` it improved the result). Real speech has not shown this in our 96 test scenes.
 
 ## Related work
 Subband splitting: Matsumoto & Yatabe, arXiv:2409.09294. Band-wise variance models and
