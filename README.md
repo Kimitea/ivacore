@@ -43,7 +43,7 @@ singular. `project_back(W, X, per_output=True)` fits each output on its own, as
   number of sources is not estimated. No noise suppression, no moving sources.
 - With noise (SNR 20 dB) and 3 or 4 sources, `ss-band-tvg-fast` was worse than `tvg-iss`;
   use the default there.
-- Online mode has been evaluated on 2 sources only.
+- Online mode loses more with 3-4 sources; its real-room check is small (12 scenes, 12 s clips).
 - Evaluated at 16 kHz. At 10 dB SNR the band refinement gave almost no gain.
 - Online mode is **not low latency**: 512 ms window and nothing before the first estimate
   (4 s). Estimation runs inside `process()`; keep it off the audio thread.
