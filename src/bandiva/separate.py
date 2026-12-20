@@ -9,7 +9,7 @@ from .stft import STFTConfig, istft, stft
 from .subband import subband_split
 
 MIN_FRAMES = 4
-METHODS = ("ss-band-tvg", "ss-tvg", "tvg-iss", "laplace-iss", "auxiva")
+METHODS = ("ss-band-tvg", "ss-band-tvg-fast", "ss-tvg", "tvg-iss", "laplace-iss", "auxiva")
 
 
 def check_method(method):
@@ -27,9 +27,13 @@ def _run(X, method, W, n_iter, normalized):
     """X is already normalised; W is None for a cold start."""
     F, M, _ = X.shape
     cold = W is None
-    if method == "ss-band-tvg":
+    if method in ("ss-band-tvg", "ss-band-tvg-fast"):
         if cold:
-            W = subband_split(X, n_iter=6 if n_iter is None else n_iter, normalized=normalized)
+            # default: 20 sweeps, subbands shifted by a quarter of their width;
+            # fast: 6 sweeps, shifted by half (enough for 2 clean sources, weaker beyond that)
+            n, th_d = (6, 2) if method == "ss-band-tvg-fast" else (20, 4)
+            W = subband_split(X, n_iter=n if n_iter is None else n_iter, th_d=th_d,
+                              normalized=normalized)
         else:
             W = _sweeps(W, X, 5 if n_iter is None else n_iter, "tvg", normalized)
         return band_refine(W, X, n_iter=3 if cold else 2, normalized=normalized)
@@ -47,7 +51,9 @@ def _run(X, method, W, n_iter, normalized):
 
 
 def estimate(X, method="ss-band-tvg", W0=None, n_iter=None, normalize=True, backend=None):
-    """Estimate the demixing matrices of an STFT X (freqs, 2, frames) -> W (freqs, 2, 2).
+    """Estimate the demixing matrices of an STFT X (freqs, M, frames) -> W (freqs, M, M).
+
+    M >= 2 microphones are separated into M sources.
 
     W0 warm-starts from an earlier solution. n_iter sets the sweeps of the main stage.
     normalize rescales the outputs to unit power after every iteration (numerical safety only;
@@ -56,8 +62,11 @@ def estimate(X, method="ss-band-tvg", W0=None, n_iter=None, normalize=True, back
     """
     check_method(method)
     X = np.asarray(X)
-    if X.ndim != 3 or X.shape[1] != 2 or X.shape[2] < 1:
-        raise ValueError("X must have shape (freqs, 2, frames); only 2 channels are supported")
+    if X.ndim != 3 or X.shape[1] < 2 or X.shape[0] < 1 or X.shape[2] < 1:
+        raise ValueError("X must have shape (freqs, channels, frames) with at least 2 channels")
+    M = X.shape[1]
+    if W0 is not None and np.shape(W0) != (X.shape[0], M, M):
+        raise ValueError("W0 must have shape (freqs, channels, channels)")
     if not np.all(np.isfinite(X)):
         raise ValueError("X contains NaN or infinity")
     if _backend.resolve(backend) == "rust":
@@ -66,39 +75,62 @@ def estimate(X, method="ss-band-tvg", W0=None, n_iter=None, normalize=True, back
                                       normalize)
     power = (np.abs(X) ** 2).mean((0, 1))
     scale = float(np.sqrt(power.mean()))
-    # with only a few frames that contain sound, a 2x2 filter is not determined
-    if scale == 0.0 or (power > 1e-10 * power.mean()).sum() < MIN_FRAMES:
-        return identity(X.shape[0]) if W0 is None else W0.copy()
+    # with only a few frames that contain sound, an M x M filter is not determined
+    if scale == 0.0 or (power > 1e-10 * power.mean()).sum() < max(MIN_FRAMES, 2 * M):
+        return identity(X.shape[0], M) if W0 is None else W0.copy()
     Xn = np.ascontiguousarray((X / scale).astype(np.complex64))
     W = None if W0 is None else (W0 * np.float32(scale)).astype(np.complex64)
     return (_run(Xn, method, W, n_iter, normalize) / np.float32(scale)).astype(np.complex64)
 
 
-def project_back(W, X, backend=None):
-    """Images of the two outputs at microphone 0: (freqs, 2, frames)."""
+def output_gains(W, X, per_output=False):
+    """Complex gain (freqs, M) that brings the outputs of W back to microphone 0 over X.
+
+    The default fits all outputs jointly: the gains g minimise |x0 - sum_k g_k y_k|^2. For an
+    invertible W this is the first row of inv(W); where W is (nearly) singular the gains stay
+    bounded. per_output=True fits every output on its own, as
+    pyroomacoustics.bss.projection_back does; this loses some separation quality when the
+    outputs are correlated within a bin.
+    A tiny prior (white, uncorrelated microphones) decides bins in which X has no energy.
+    """
+    W = np.asarray(W, dtype=np.complex128)
+    M = W.shape[1]
+    lam = 1e-12 * float((np.abs(X) ** 2).sum()) / X.shape[0] + 1e-30
+    C = X @ X.conj().swapaxes(1, 2) + lam * np.eye(M)        # microphone covariance
+    Wh = W.conj().swapaxes(1, 2)
+    G = W @ C @ Wh                                           # output covariance
+    b = (C[:, :1] @ Wh)[:, 0]                                # microphone 0 against outputs
+    d = np.sqrt(np.maximum(np.einsum("fkk->fk", G).real, 0))
+    d = np.where(d > 0, d, 1)
+    if per_output:
+        return b / d ** 2
+    G = G / (d[:, :, None] * d[:, None, :]) + 1e-10 * np.eye(M)
+    a = np.linalg.solve(G.swapaxes(1, 2), (b / d)[..., None])[..., 0]
+    return a / d
+
+
+def apply_gains(W, X, g):
+    """Source images g * (W X): (freqs, M, frames)."""
+    return g[:, :, None] * (np.asarray(W, dtype=np.complex128) @ X)
+
+
+def project_back(W, X, backend=None, per_output=False):
+    """Images of the M outputs at microphone 0: (freqs, M, frames).
+
+    The gains are fitted on X itself; see output_gains for per_output.
+    """
     if _backend.resolve(backend) == "rust":
         return _backend.core.project_back(np.asarray(W, dtype=np.complex64),
-                                          np.asarray(X, dtype=np.complex128))
-    Wc = W.astype(np.complex128)
-    a, b, c, d = Wc[:, 0, 0], Wc[:, 0, 1], Wc[:, 1, 0], Wc[:, 1, 1]
-    det = a * d - b * c
-    size = (np.abs(Wc) ** 2).sum((1, 2))
-    ok = np.abs(det) > 1e-10 * size
-    safe = np.where(ok, det, 1.0)
-    # first row of inv(W)
-    A = np.stack([d / safe, -b / safe], axis=1)
-    Y = A[:, :, None] * (Wc @ X)
-    if not ok.all():  # singular bins: share microphone 0 equally
-        Y[~ok] = 0.5 * X[~ok, :1]
-    return Y
+                                          np.asarray(X, dtype=np.complex128), per_output)
+    return apply_gains(W, X, output_gains(W, X, per_output))
 
 
 def separate(x, fs=16000, method="ss-band-tvg", config=None, n_iter=None, normalize=True,
              backend=None):
-    """x: (samples, 2) waveform -> (samples, 2) separated source images at microphone 0."""
+    """x: (samples, M) waveform -> (samples, M) separated source images at microphone 0."""
     x = np.asarray(x, dtype=float)
-    if x.ndim != 2 or x.shape[1] != 2 or len(x) == 0:
-        raise ValueError("x must have shape (samples, 2)")
+    if x.ndim != 2 or x.shape[1] < 2 or len(x) == 0:
+        raise ValueError("x must have shape (samples, channels) with at least 2 channels")
     cfg = config or STFTConfig.for_sample_rate(fs)
     backend = _backend.resolve(backend)
     X = stft(x, cfg, backend)

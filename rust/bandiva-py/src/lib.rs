@@ -57,9 +57,13 @@ fn array3<'py, T: Element>(
     v.into_pyarray(py).reshape(shape)
 }
 
-fn array2<'py>(py: Python<'py>, v: Vec<f64>) -> PyResult<Bound<'py, PyArray2<f64>>> {
-    let n = v.len() / 2;
-    PyArray1::from_vec(py, v).reshape([n, 2])
+fn array2<'py>(
+    py: Python<'py>,
+    v: Vec<f64>,
+    channels: usize,
+) -> PyResult<Bound<'py, PyArray2<f64>>> {
+    let n = v.len() / channels;
+    PyArray1::from_vec(py, v).reshape([n, channels])
 }
 
 type Filters<'py> = Bound<'py, PyArray3<C32>>;
@@ -203,22 +207,24 @@ fn estimate<'py>(
     let w0 = w0.map(|w| flat(&w));
     let x = flat(&x);
     let w = py.detach(|| core::estimate(&x, d, w0.as_deref(), options)).map_err(err)?;
-    array3(py, w, [d.freqs, 2, 2])
+    array3(py, w, [d.freqs, d.channels, d.channels])
 }
 
 #[pyfunction]
+#[pyo3(signature = (w, x, per_output=false))]
 fn project_back<'py>(
     py: Python<'py>,
     w: PyReadonlyArray3<'py, C32>,
     x: PyReadonlyArray3<'py, C64>,
+    per_output: bool,
 ) -> PyResult<Bound<'py, PyArray3<C64>>> {
     let d = dims(&x);
-    if d.channels != 2 || w.shape() != [d.freqs, 2, 2] {
+    if d.is_empty() || w.shape() != [d.freqs, d.channels, d.channels] {
         return Err(PyValueError::new_err("W and X shapes do not match"));
     }
     let (w, x) = (flat(&w), flat(&x));
-    let y = py.detach(|| core::project_back(&w, &x, d));
-    array3(py, y, [d.freqs, 2, d.frames])
+    let y = py.detach(|| core::project_back(&w, &x, d, per_output));
+    array3(py, y, [d.freqs, d.channels, d.frames])
 }
 
 fn config(nfft: usize, hop: usize) -> PyResult<core::StftConfig> {
@@ -261,7 +267,7 @@ fn istft<'py>(
 }
 
 #[pyclass]
-struct OnlineSeparator(core::OnlineSeparator);
+struct OnlineSeparator(core::OnlineSeparator, usize);
 
 #[pymethods]
 impl OnlineSeparator {
@@ -277,20 +283,32 @@ impl OnlineSeparator {
         lookahead: bool,
         passthrough: bool,
         normalize: bool,
+        channels: usize,
     ) -> PyResult<Self> {
+        if channels < 2 {
+            return Err(PyValueError::new_err("channels must be at least 2"));
+        }
         if start_frames == 0 || update_frames == 0 || buffer_frames == 0 {
             return Err(PyValueError::new_err("frame counts must be positive"));
         }
-        Ok(Self(core::OnlineSeparator::new(core::OnlineConfig {
-            method: self::method(method)?,
-            stft: config(nfft, hop)?,
-            start_frames,
-            update_frames,
-            buffer_frames,
-            mode: if lookahead { core::Mode::Lookahead } else { core::Mode::Causal },
-            startup: if passthrough { core::Startup::Passthrough } else { core::Startup::Delayed },
-            normalize,
-        })))
+        Ok(Self(
+            core::OnlineSeparator::new(core::OnlineConfig {
+                method: self::method(method)?,
+                stft: config(nfft, hop)?,
+                start_frames,
+                update_frames,
+                buffer_frames,
+                mode: if lookahead { core::Mode::Lookahead } else { core::Mode::Causal },
+                startup: if passthrough {
+                    core::Startup::Passthrough
+                } else {
+                    core::Startup::Delayed
+                },
+                normalize,
+                channels,
+            }),
+            channels,
+        ))
     }
 
     fn process<'py>(
@@ -298,17 +316,17 @@ impl OnlineSeparator {
         py: Python<'py>,
         chunk: PyReadonlyArray2<'py, f64>,
     ) -> PyResult<Bound<'py, PyArray2<f64>>> {
-        if chunk.shape()[1] != 2 {
-            return Err(PyValueError::new_err("chunk must have shape (samples, 2)"));
+        if chunk.shape()[1] != self.1 {
+            return Err(PyValueError::new_err("chunk has the wrong number of channels"));
         }
         let chunk = flat(&chunk);
         let out = py.detach(|| self.0.process(&chunk)).map_err(err)?;
-        array2(py, out)
+        array2(py, out, self.1)
     }
 
     fn flush<'py>(&mut self, py: Python<'py>) -> PyResult<Bound<'py, PyArray2<f64>>> {
         let out = py.detach(|| self.0.flush()).map_err(err)?;
-        array2(py, out)
+        array2(py, out, self.1)
     }
 
     fn reset(&mut self) {

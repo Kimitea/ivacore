@@ -1,4 +1,6 @@
 """Deterministic synthetic mixtures (no data download needed)."""
+import itertools
+
 import numpy as np
 
 FS = 16000
@@ -32,20 +34,22 @@ def rir(rng, rt60, delay):
     return h
 
 
-def mixture(seed=0, seconds=8.0, rt60=0.15, independent=False):
-    """Returns mixture (n, 2) and the two source images at microphone 0 (2, n)."""
+def mixture(seed=0, seconds=8.0, rt60=0.15, independent=False, n_src=2):
+    """n_src sources at n_src microphones: mixture (n, n_src), images at mic 0 (n_src, n)."""
     rng = np.random.default_rng(seed)
     n = int(seconds * FS)
     delays = ((20, 23), (24, 20))
+    if n_src > 2:   # source k arrives first at microphone k
+        delays = [[20 + (3 + k) * ((m - k) % n_src) for m in range(n_src)] for k in range(n_src)]
     images = []
-    for k in range(2):
+    for k in range(n_src):
         s = source(rng, n, independent)
         nfft = 1 << int(np.ceil(np.log2(n + int(rt60 * FS))))
         S = np.fft.rfft(s, nfft)
         images.append(np.stack(
             [np.fft.irfft(S * np.fft.rfft(rir(rng, rt60, delays[k][m]), nfft), nfft)[:n]
-             for m in range(2)], axis=1))
-    return images[0] + images[1], np.stack([im[:, 0] for im in images])
+             for m in range(n_src)], axis=1))
+    return sum(images), np.stack([im[:, 0] for im in images])
 
 
 def si_sdr(est, ref):
@@ -55,7 +59,8 @@ def si_sdr(est, ref):
 
 def improvement(y, mix, refs):
     """Mean SI-SDR improvement over the unprocessed microphone 0, best permutation."""
+    K = len(refs)
     before = np.mean([si_sdr(mix[:, 0], r) for r in refs])
-    after = max(np.mean([si_sdr(y[:, p[k]], refs[k]) for k in range(2)])
-                for p in ((0, 1), (1, 0)))
+    after = max(np.mean([si_sdr(y[:, p[k]], refs[k]) for k in range(K)])
+                for p in itertools.permutations(range(K)))
     return after - before

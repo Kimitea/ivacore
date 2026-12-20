@@ -10,12 +10,12 @@ fn silence_keeps_the_identity() {
     let x = vec![C64::new(0.0, 0.0); d.len()];
     let w = estimate(&x, d, None, EstimateOptions::default()).unwrap();
     assert_eq!(w, identity(9, 2));
-    assert!(project_back(&w, &x, d).iter().all(|v| v.norm() == 0.0));
+    assert!(project_back(&w, &x, d, false).iter().all(|v| v.norm() == 0.0));
 }
 
 #[test]
 fn bad_input_is_an_error() {
-    let d = Dims { freqs: 9, channels: 3, frames: 20 };
+    let d = Dims { freqs: 9, channels: 1, frames: 20 };
     let x = vec![C64::new(0.0, 0.0); d.len()];
     assert!(estimate(&x, d, None, EstimateOptions::default()).is_err());
     assert!(StftConfig::new(1000, 300).is_err());
@@ -32,6 +32,7 @@ fn online_output_is_as_long_as_the_input() {
         mode: Mode::Causal,
         startup: Startup::Delayed,
         normalize: true,
+        channels: 2,
     });
     let x: Vec<f64> = (0..10_000).map(|i| (i as f64 * 0.37).sin() * (i % 7) as f64).collect();
     let mut out = Vec::new();
@@ -41,4 +42,14 @@ fn online_output_is_as_long_as_the_input() {
     out.extend(s.flush().unwrap());
     assert_eq!(out.len(), x.len());
     assert!(out.iter().all(|v| v.is_finite()));
+}
+
+#[test]
+fn three_channels_give_three_outputs() {
+    let d = Dims { freqs: 9, channels: 3, frames: 40 };
+    let x: Vec<C64> =
+        (0..d.len()).map(|i| C64::new((i as f64 * 0.73).sin(), (i as f64 * 1.91).cos())).collect();
+    let w = estimate(&x, d, None, EstimateOptions::default()).unwrap();
+    assert_eq!(w.len(), 9 * 3 * 3);
+    assert_eq!(project_back(&w, &x, d, false).len(), d.len());
 }

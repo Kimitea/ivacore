@@ -35,7 +35,9 @@ def test_stages(X):
     close(W, R.subband_split(X), X)
     close(band_refine(W, X), R.band_refine(W, X), X)
     close(sweep(identity(F), X), R.sweep_tvg(identity(F), X), X)
-    close(estimate(X, "ss-band-tvg"), R.separate(X), X)
+    close(estimate(X, "ss-band-tvg-fast"), R.separate(X), X)
+    default = R.band_refine(R.subband_split(X, n=20, th_d=4), X)
+    close(estimate(X, "ss-band-tvg"), default, X)
 
 
 @pytest.mark.parametrize("model,pra_model", [("laplace", "laplace"), ("tvg", "gauss")])
@@ -56,7 +58,7 @@ def test_online_matches_research(mode):
     start, update, buffer = 60, 30, 100   # frames
     Y, _ = RO.run_online(X32, RO.make_updater("ssband_first"), update, buffer, start,
                          causal=mode == "causal")
-    s = OnlineSeparator(method="ss-band-tvg", start=start * hop_s, update=update * hop_s,
+    s = OnlineSeparator(method="ss-band-tvg-fast", start=start * hop_s, update=update * hop_s,
                         buffer=buffer * hop_s, mode=mode, config=cfg)
     out = np.concatenate([s.process(mix), s.flush()])
     from bandiva import istft

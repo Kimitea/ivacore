@@ -1,5 +1,5 @@
 //! Block-online processing. Mirrors bandiva/online.py.
-use crate::separate::{estimate, project_back, EstimateOptions, Method};
+use crate::separate::{apply_gains, estimate, output_gains, EstimateOptions, Method};
 use crate::stft::{Stft, StftConfig};
 use crate::{Dims, Error, C32, C64};
 
@@ -25,15 +25,18 @@ pub struct OnlineConfig {
     pub mode: Mode,
     pub startup: Startup,
     pub normalize: bool,
+    /// Number of microphones, which is also the number of sources (at least 2).
+    pub channels: usize,
 }
 
-/// One STFT frame of both channels: `[freq][channel]`.
+/// One STFT frame of all channels: `[freq][channel]`.
 type Frame = Vec<C64>;
 
 pub struct OnlineSeparator {
     config: OnlineConfig,
     stft: Stft,
     w: Option<Vec<C32>>,
+    gains: Vec<C64>,     // fitted on the buffer at the last estimate
     input: Vec<f64>,     // interleaved samples not yet consumed by a frame
     history: Vec<Frame>, // estimation buffer
     held: Vec<Frame>,    // frames waiting for a filter
@@ -53,10 +56,11 @@ impl OnlineSeparator {
             config,
             stft: Stft::new(config.stft),
             w: None,
+            gains: Vec::new(),
             input: Vec::new(),
             history: Vec::new(),
             held: Vec::new(),
-            ola: vec![0.0; nfft * 2],
+            ola: vec![0.0; nfft * config.channels],
             norm: vec![0.0; nfft],
             frames: 0,
             next_update: 0,
@@ -71,7 +75,7 @@ impl OnlineSeparator {
     pub fn reset(&mut self) {
         let half = self.config.stft.nfft / 2;
         self.w = None;
-        self.input = vec![0.0; half * 2];
+        self.input = vec![0.0; half * self.config.channels];
         self.history.clear();
         self.held.clear();
         self.ola.fill(0.0);
@@ -83,15 +87,16 @@ impl OnlineSeparator {
         self.n_out = 0;
     }
 
-    /// `chunk`: `[sample][2]`, any length. Returns whatever output is ready.
+    /// `chunk`: `[sample][channel]`, any length. Returns whatever output is ready.
     pub fn process(&mut self, chunk: &[f64]) -> Result<Vec<f64>, Error> {
-        if !chunk.len().is_multiple_of(2) {
-            return Err(Error("chunk must have shape (samples, 2)"));
+        let m = self.config.channels;
+        if !chunk.len().is_multiple_of(m) {
+            return Err(Error("chunk must have shape (samples, channels)"));
         }
         if chunk.iter().any(|v| !v.is_finite()) {
             return Err(Error("chunk contains NaN or infinity"));
         }
-        self.n_in += chunk.len() / 2;
+        self.n_in += chunk.len() / m;
         self.input.extend_from_slice(chunk);
         let mut out = Vec::new();
         self.consume(&mut out)?;
@@ -103,9 +108,10 @@ impl OnlineSeparator {
         let StftConfig { nfft, hop } = self.config.stft;
         let mut total = self.n_in + nfft;
         total += (hop - (total - nfft) % hop) % hop;
-        let have = self.frames * hop + self.input.len() / 2;
+        let m = self.config.channels;
+        let have = self.frames * hop + self.input.len() / m;
         let pad = total.saturating_sub(have);
-        self.input.resize(self.input.len() + pad * 2, 0.0);
+        self.input.resize(self.input.len() + pad * m, 0.0);
         let mut out = Vec::new();
         self.consume(&mut out)?;
         if !self.held.is_empty() && !self.history.is_empty() {
@@ -114,7 +120,7 @@ impl OnlineSeparator {
         }
         self.emit(nfft - hop, &mut out); // remaining overlap
         let excess = self.n_out.saturating_sub(self.n_in);
-        out.truncate(out.len().saturating_sub(excess * 2));
+        out.truncate(out.len().saturating_sub(excess * m));
         self.reset();
         Ok(out)
     }
@@ -122,25 +128,26 @@ impl OnlineSeparator {
     fn consume(&mut self, out: &mut Vec<f64>) -> Result<(), Error> {
         let StftConfig { nfft, hop } = self.config.stft;
         let freqs = self.config.stft.freqs();
+        let m = self.config.channels;
         let input = std::mem::take(&mut self.input);
         let mut segment = vec![0.0; nfft];
         let mut spectrum = vec![C64::new(0.0, 0.0); freqs];
         let mut pos = 0;
-        while input.len() / 2 - pos >= nfft {
-            let mut frame = vec![C64::new(0.0, 0.0); freqs * 2];
-            for c in 0..2 {
+        while input.len() / m - pos >= nfft {
+            let mut frame = vec![C64::new(0.0, 0.0); freqs * m];
+            for c in 0..m {
                 for i in 0..nfft {
-                    segment[i] = input[(pos + i) * 2 + c];
+                    segment[i] = input[(pos + i) * m + c];
                 }
                 self.stft.analyze(&mut segment, &mut spectrum);
                 for f in 0..freqs {
-                    frame[f * 2 + c] = spectrum[f];
+                    frame[f * m + c] = spectrum[f];
                 }
             }
             pos += hop;
             self.push(frame, out)?;
         }
-        self.input = input[pos * 2..].to_vec();
+        self.input = input[pos * m..].to_vec();
         Ok(())
     }
 
@@ -151,13 +158,15 @@ impl OnlineSeparator {
             self.history.remove(0);
         }
         if let (Some(w), Mode::Causal) = (&self.w, self.config.mode) {
-            let (x, d) = stack(std::slice::from_ref(&frame));
-            let y = project_back(w, &x, d);
+            let (x, d) = stack(std::slice::from_ref(&frame), self.config.channels);
+            let y = apply_gains(w, &x, d, &self.gains);
             self.synthesize(&y, d, out);
         } else if self.w.is_none() && self.config.startup == Startup::Passthrough {
-            let (mut x, d) = stack(std::slice::from_ref(&frame));
+            let (mut x, d) = stack(std::slice::from_ref(&frame), self.config.channels);
             for f in 0..d.freqs {
-                x[f * 2 + 1] = x[f * 2];
+                for c in 1..d.channels {
+                    x[f * d.channels + c] = x[f * d.channels];
+                }
             }
             self.synthesize(&x, d, out);
         } else {
@@ -172,7 +181,7 @@ impl OnlineSeparator {
     }
 
     fn estimate(&mut self) -> Result<(), Error> {
-        let (x, d) = stack(&self.history);
+        let (x, d) = stack(&self.history, self.config.channels);
         // a shorter first run for plain TVG-ISS, as in the evaluated online setup
         let first_tvg = self.w.is_none() && self.config.method == Method::TvgIss;
         let options = EstimateOptions {
@@ -180,7 +189,9 @@ impl OnlineSeparator {
             n_iter: first_tvg.then_some(60),
             normalize: self.config.normalize,
         };
-        self.w = Some(estimate(&x, d, self.w.as_deref(), options)?);
+        let w = estimate(&x, d, self.w.as_deref(), options)?;
+        self.gains = output_gains(&w, &x, d, false);
+        self.w = Some(w);
         Ok(())
     }
 
@@ -188,9 +199,10 @@ impl OnlineSeparator {
         if self.held.is_empty() {
             return;
         }
-        let (x, d) = stack(&self.held);
+        let (x, d) = stack(&self.held, self.config.channels);
         self.held.clear();
-        let y = project_back(self.w.as_ref().expect("estimated before release"), &x, d);
+        let w = self.w.as_ref().expect("estimated before release");
+        let y = apply_gains(w, &x, d, &self.gains);
         self.synthesize(&y, d, out);
     }
 
@@ -199,13 +211,13 @@ impl OnlineSeparator {
         let mut spectrum = vec![C64::new(0.0, 0.0); d.freqs];
         let mut frame = vec![0.0; nfft];
         for j in 0..d.frames {
-            for c in 0..2 {
+            for c in 0..d.channels {
                 for f in 0..d.freqs {
-                    spectrum[f] = y[(f * 2 + c) * d.frames + j];
+                    spectrum[f] = y[(f * d.channels + c) * d.frames + j];
                 }
                 self.stft.synthesize(&mut spectrum, &mut frame);
                 for i in 0..nfft {
-                    self.ola[i * 2 + c] += frame[i];
+                    self.ola[i * d.channels + c] += frame[i];
                 }
             }
             for i in 0..nfft {
@@ -216,26 +228,26 @@ impl OnlineSeparator {
     }
 
     fn emit(&mut self, n: usize, out: &mut Vec<f64>) {
+        let m = self.config.channels;
         let skip = self.skip.min(n);
         self.skip -= skip;
         for i in skip..n {
             let g = if self.norm[i] > 1e-10 { self.norm[i] } else { 1.0 };
-            out.push(self.ola[i * 2] / g);
-            out.push(self.ola[i * 2 + 1] / g);
+            out.extend(self.ola[i * m..][..m].iter().map(|v| v / g));
         }
         self.n_out += n - skip;
-        self.ola.copy_within(n * 2.., 0);
+        self.ola.copy_within(n * m.., 0);
         self.norm.copy_within(n.., 0);
         let len = self.norm.len();
-        self.ola[(len - n) * 2..].fill(0.0);
+        self.ola[(len - n) * m..].fill(0.0);
         self.norm[len - n..].fill(0.0);
     }
 }
 
 /// Frames `[freq][channel]` -> STFT array `[freq][channel][frame]`.
-fn stack(frames: &[Frame]) -> (Vec<C64>, Dims) {
-    let freqs = frames[0].len() / 2;
-    let d = Dims { freqs, channels: 2, frames: frames.len() };
+fn stack(frames: &[Frame], channels: usize) -> (Vec<C64>, Dims) {
+    let freqs = frames[0].len() / channels;
+    let d = Dims { freqs, channels, frames: frames.len() };
     let mut x = vec![C64::new(0.0, 0.0); d.len()];
     for (j, frame) in frames.iter().enumerate() {
         for (i, &v) in frame.iter().enumerate() {

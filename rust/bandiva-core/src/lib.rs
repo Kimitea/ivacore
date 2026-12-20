@@ -17,7 +17,9 @@ pub use num_complex::Complex;
 pub use ip::auxiva_ip;
 pub use iss::{band_refine, identity, make_bands, subband_split, sweep, sweep_band, Model};
 pub use online::{Mode, OnlineConfig, OnlineSeparator, Startup};
-pub use separate::{estimate, project_back, separate, EstimateOptions, Method};
+pub use separate::{
+    apply_gains, estimate, output_gains, project_back, separate, EstimateOptions, Method,
+};
 pub use stft::{Stft, StftConfig};
 
 pub type C32 = Complex<f32>;

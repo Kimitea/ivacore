@@ -37,7 +37,7 @@ def test_level_independence():
     np.testing.assert_allclose(b * 1e6, a, atol=1e-2 * np.abs(a).max())
 
 
-@pytest.mark.parametrize("bad", [np.zeros((100, 3)), np.zeros(100), np.full((100, 2), np.nan)])
+@pytest.mark.parametrize("bad", [np.zeros((100, 1)), np.zeros(100), np.full((100, 2), np.nan)])
 def test_invalid_input(bad):
     with pytest.raises(ValueError):
         separate(bad)

@@ -8,9 +8,9 @@ from .separate import METHODS, separate
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(description="Separate a 2-channel recording into 2 sources.")
+    p = argparse.ArgumentParser(description="Separate an M-channel recording into M sources.")
     p.add_argument("input")
-    p.add_argument("prefix", help="writes PREFIX_1.wav and PREFIX_2.wav")
+    p.add_argument("prefix", help="writes PREFIX_1.wav ... PREFIX_M.wav")
     p.add_argument("--method", choices=METHODS, default="ss-band-tvg")
     p.add_argument("--online", action="store_true", help="block-online processing")
     p.add_argument("--no-normalize", dest="normalize", action="store_false",
@@ -22,15 +22,15 @@ def main(argv=None):
     except ImportError:
         p.error("the command line tool needs soundfile: pip install 'bandiva[io]'")
     x, fs = sf.read(args.input, always_2d=True)
-    if x.shape[1] != 2:
-        p.error(f"input has {x.shape[1]} channel(s); exactly 2 are required")
+    if x.shape[1] < 2:
+        p.error(f"input has {x.shape[1]} channel; at least 2 are required")
     if args.online:
         s = OnlineSeparator(fs=fs, method=args.method, normalize=args.normalize,
-                            backend=args.backend)
+                            backend=args.backend, channels=x.shape[1])
         y = np.concatenate([s.process(x), s.flush()])
     else:
         y = separate(x, fs, args.method, normalize=args.normalize, backend=args.backend)
-    for k in range(2):
+    for k in range(x.shape[1]):
         sf.write(f"{args.prefix}_{k + 1}.wav", y[:, k], fs, subtype="FLOAT")
 
 

@@ -99,8 +99,10 @@ def test_stft_and_project_back(n):
     np.testing.assert_allclose(istft(X, CFG, n, "rust"), istft(X, CFG, n, "numpy"), atol=1e-12)
     W = np.random.default_rng(1).standard_normal((513, 2, 2)).astype(np.complex64)
     W[0] = 1                                       # a singular bin
-    np.testing.assert_allclose(project_back(W, X, "rust"), project_back(W, X, "numpy"),
-                               rtol=1e-9, atol=1e-12)
+    for per_output in (False, True):
+        a, b = (project_back(W, X, k, per_output) for k in ("rust", "numpy"))
+        # n=1 gives a rank-1 X, where only the regularisation separates the outputs
+        assert np.linalg.norm(a - b) <= 1e-5 * np.linalg.norm(b)
 
 
 @pytest.mark.parametrize("method", METHODS)
@@ -122,9 +124,24 @@ def test_online(mix, mode, startup):
     assert np.linalg.norm(out[0] - out[1]) <= 1e-3 * np.linalg.norm(out[1])
 
 
+@pytest.mark.parametrize("n", [3, 4])
+@pytest.mark.parametrize("method", METHODS)
+def test_multichannel(method, n):
+    mix = synth.mixture(0, seconds=3.0, n_src=n)[0]
+    a, b = (separate(mix, method=method, config=CFG, backend=k) for k in ("rust", "numpy"))
+    assert np.linalg.norm(a - b) <= 1e-3 * np.linalg.norm(b)
+    out = []
+    for name in ("rust", "numpy"):
+        s = OnlineSeparator(method=method, start=1.0, update=0.5, buffer=2.0, config=CFG,
+                            backend=name, channels=n)
+        parts = [s.process(mix[i:i + 700]) for i in range(0, len(mix), 700)]
+        out.append(np.concatenate(parts + [s.flush()]))
+    assert np.linalg.norm(out[0] - out[1]) <= 1e-3 * np.linalg.norm(out[1])
+
+
 def test_errors_match():
     for name in ("rust", "numpy"):
-        for bad in (np.zeros((5, 3, 4), complex), np.full((5, 2, 4), np.nan + 0j)):
+        for bad in (np.zeros((5, 1, 4), complex), np.full((5, 2, 4), np.nan + 0j)):
             with pytest.raises(ValueError):
                 estimate(bad, backend=name)
         with pytest.raises(ValueError):

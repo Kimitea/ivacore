@@ -3,7 +3,7 @@ use crate::iss::Model;
 use crate::{Dims, C64};
 
 /// Solve a x = b (a: n x n, row-major) by Gaussian elimination with partial pivoting.
-fn solve(a: &mut [C64], b: &mut [C64], n: usize) {
+pub(crate) fn solve(a: &mut [C64], b: &mut [C64], n: usize) {
     for col in 0..n {
         let pivot = (col..n)
             .max_by(|&i, &j| a[i * n + col].norm_sqr().total_cmp(&a[j * n + col].norm_sqr()))
