@@ -193,7 +193,7 @@ fn auxiva_ip<'py>(
 }
 
 #[pyfunction]
-#[pyo3(signature = (x, method="ss-band-tvg", w0=None, n_iter=None, normalize=true))]
+#[pyo3(signature = (x, method="ss-band-tvg", w0=None, n_iter=None, normalize=true, n_src=None))]
 fn estimate<'py>(
     py: Python<'py>,
     x: PyReadonlyArray3<'py, C64>,
@@ -201,13 +201,15 @@ fn estimate<'py>(
     w0: Option<PyReadonlyArray3<'py, C32>>,
     n_iter: Option<usize>,
     normalize: bool,
+    n_src: Option<usize>,
 ) -> PyResult<Filters<'py>> {
-    let options = core::EstimateOptions { method: self::method(method)?, n_iter, normalize };
+    let method = self::method(method)?;
+    let options = core::EstimateOptions { method, n_iter, normalize, sources: n_src };
     let d = dims(&x);
     let w0 = w0.map(|w| flat(&w));
     let x = flat(&x);
     let w = py.detach(|| core::estimate(&x, d, w0.as_deref(), options)).map_err(err)?;
-    array3(py, w, [d.freqs, d.channels, d.channels])
+    array3(py, w, [d.freqs, n_src.unwrap_or(d.channels), d.channels])
 }
 
 #[pyfunction]
@@ -219,12 +221,13 @@ fn project_back<'py>(
     per_output: bool,
 ) -> PyResult<Bound<'py, PyArray3<C64>>> {
     let d = dims(&x);
-    if d.is_empty() || w.shape() != [d.freqs, d.channels, d.channels] {
+    let n = w.shape()[1];
+    if d.is_empty() || n == 0 || w.shape() != [d.freqs, n, d.channels] {
         return Err(PyValueError::new_err("W and X shapes do not match"));
     }
     let (w, x) = (flat(&w), flat(&x));
     let y = py.detach(|| core::project_back(&w, &x, d, per_output));
-    array3(py, y, [d.freqs, d.channels, d.frames])
+    array3(py, y, [d.freqs, n, d.frames])
 }
 
 fn config(nfft: usize, hop: usize) -> PyResult<core::StftConfig> {
@@ -267,7 +270,8 @@ fn istft<'py>(
 }
 
 #[pyclass]
-struct OnlineSeparator(core::OnlineSeparator, usize);
+// (separator, input channels, output sources)
+struct OnlineSeparator(core::OnlineSeparator, usize, usize);
 
 #[pymethods]
 impl OnlineSeparator {
@@ -284,7 +288,11 @@ impl OnlineSeparator {
         passthrough: bool,
         normalize: bool,
         channels: usize,
+        sources: usize,
     ) -> PyResult<Self> {
+        if sources < 2 || sources > channels {
+            return Err(PyValueError::new_err("n_src must be between 2 and channels"));
+        }
         if channels < 2 {
             return Err(PyValueError::new_err("channels must be at least 2"));
         }
@@ -306,8 +314,10 @@ impl OnlineSeparator {
                 },
                 normalize,
                 channels,
+                sources,
             }),
             channels,
+            sources,
         ))
     }
 
@@ -321,12 +331,12 @@ impl OnlineSeparator {
         }
         let chunk = flat(&chunk);
         let out = py.detach(|| self.0.process(&chunk)).map_err(err)?;
-        array2(py, out, self.1)
+        array2(py, out, self.2)
     }
 
     fn flush<'py>(&mut self, py: Python<'py>) -> PyResult<Bound<'py, PyArray2<f64>>> {
         let out = py.detach(|| self.0.flush()).map_err(err)?;
-        array2(py, out, self.1)
+        array2(py, out, self.2)
     }
 
     fn reset(&mut self) {

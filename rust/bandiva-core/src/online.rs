@@ -25,8 +25,10 @@ pub struct OnlineConfig {
     pub mode: Mode,
     pub startup: Startup,
     pub normalize: bool,
-    /// Number of microphones, which is also the number of sources (at least 2).
+    /// Number of microphones (at least 2).
     pub channels: usize,
+    /// Number of sources, between 2 and `channels`.
+    pub sources: usize,
 }
 
 /// One STFT frame of all channels: `[freq][channel]`.
@@ -60,7 +62,7 @@ impl OnlineSeparator {
             input: Vec::new(),
             history: Vec::new(),
             held: Vec::new(),
-            ola: vec![0.0; nfft * config.channels],
+            ola: vec![0.0; nfft * config.sources],
             norm: vec![0.0; nfft],
             frames: 0,
             next_update: 0,
@@ -120,7 +122,7 @@ impl OnlineSeparator {
         }
         self.emit(nfft - hop, &mut out); // remaining overlap
         let excess = self.n_out.saturating_sub(self.n_in);
-        out.truncate(out.len().saturating_sub(excess * m));
+        out.truncate(out.len().saturating_sub(excess * self.config.sources));
         self.reset();
         Ok(out)
     }
@@ -162,13 +164,13 @@ impl OnlineSeparator {
             let y = apply_gains(w, &x, d, &self.gains);
             self.synthesize(&y, d, out);
         } else if self.w.is_none() && self.config.startup == Startup::Passthrough {
-            let (mut x, d) = stack(std::slice::from_ref(&frame), self.config.channels);
-            for f in 0..d.freqs {
-                for c in 1..d.channels {
-                    x[f * d.channels + c] = x[f * d.channels];
-                }
-            }
-            self.synthesize(&x, d, out);
+            let k = self.config.sources;
+            let dry: Vec<C64> = frame
+                .chunks_exact(self.config.channels)
+                .flat_map(|bin| std::iter::repeat_n(bin[0], k))
+                .collect();
+            let d = Dims { freqs: dry.len() / k, channels: k, frames: 1 };
+            self.synthesize(&dry, d, out);
         } else {
             self.held.push(frame);
         }
@@ -188,6 +190,7 @@ impl OnlineSeparator {
             method: self.config.method,
             n_iter: first_tvg.then_some(60),
             normalize: self.config.normalize,
+            sources: Some(self.config.sources),
         };
         let w = estimate(&x, d, self.w.as_deref(), options)?;
         self.gains = output_gains(&w, &x, d, false);
@@ -208,6 +211,7 @@ impl OnlineSeparator {
 
     fn synthesize(&mut self, y: &[C64], d: Dims, out: &mut Vec<f64>) {
         let nfft = self.config.stft.nfft;
+        let d = Dims { channels: self.config.sources, ..d };
         let mut spectrum = vec![C64::new(0.0, 0.0); d.freqs];
         let mut frame = vec![0.0; nfft];
         for j in 0..d.frames {
@@ -228,7 +232,7 @@ impl OnlineSeparator {
     }
 
     fn emit(&mut self, n: usize, out: &mut Vec<f64>) {
-        let m = self.config.channels;
+        let m = self.config.sources;
         let skip = self.skip.min(n);
         self.skip -= skip;
         for i in skip..n {

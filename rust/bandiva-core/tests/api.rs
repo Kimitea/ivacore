@@ -33,6 +33,7 @@ fn online_output_is_as_long_as_the_input() {
         startup: Startup::Delayed,
         normalize: true,
         channels: 2,
+        sources: 2,
     });
     let x: Vec<f64> = (0..10_000).map(|i| (i as f64 * 0.37).sin() * (i % 7) as f64).collect();
     let mut out = Vec::new();

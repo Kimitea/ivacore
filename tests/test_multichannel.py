@@ -25,7 +25,7 @@ def test_batch_and_online_shapes(scene, method):
         assert y.shape == mix.shape and np.isfinite(y).all()
 
 
-@pytest.mark.parametrize("method", ["ss-band-tvg", "ss-band-tvg-fast", "tvg-iss"])
+@pytest.mark.parametrize("method", ["ss-band-tvg", "ss-band-tvg-fast", "tvg-band", "tvg-iss"])
 def test_separates(scene, method):
     mix, refs = scene
     y = separate(mix, 16000, method)          # default window; a short one costs about 10 dB

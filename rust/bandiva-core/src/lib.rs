@@ -11,6 +11,7 @@ mod iss;
 mod online;
 mod separate;
 mod stft;
+mod subspace;
 
 pub use num_complex::Complex;
 

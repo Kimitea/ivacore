@@ -146,3 +146,14 @@ def test_errors_match():
                 estimate(bad, backend=name)
         with pytest.raises(ValueError):
             estimate(np.ones((5, 2, 4), complex), "nope", backend=name)
+
+
+@pytest.mark.parametrize("method", METHODS)
+@pytest.mark.parametrize("K,M", [(2, 4), (3, 6)])
+def test_overdetermined(method, K, M):
+    mix = synth.mixture(0, seconds=5.0, n_src=K, n_mics=M)[0]
+    # without noise the unused directions are empty and arbitrary
+    mix = mix + np.random.default_rng(1).standard_normal(mix.shape) * mix.std() * 0.1
+    a, b = (separate(mix, 16000, method, config=STFTConfig(1024, 256), n_src=K, backend=k)
+            for k in ("numpy", "rust"))
+    assert np.linalg.norm(a - b) <= 2e-2 * np.linalg.norm(a)

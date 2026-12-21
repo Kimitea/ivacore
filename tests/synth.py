@@ -34,13 +34,15 @@ def rir(rng, rt60, delay):
     return h
 
 
-def mixture(seed=0, seconds=8.0, rt60=0.15, independent=False, n_src=2):
-    """n_src sources at n_src microphones: mixture (n, n_src), images at mic 0 (n_src, n)."""
+def mixture(seed=0, seconds=8.0, rt60=0.15, independent=False, n_src=2, n_mics=None):
+    """n_src sources at n_mics (default n_src) microphones: mixture (n, n_mics), images at mic 0
+    (n_src, n)."""
     rng = np.random.default_rng(seed)
     n = int(seconds * FS)
     delays = ((20, 23), (24, 20))
-    if n_src > 2:   # source k arrives first at microphone k
-        delays = [[20 + (3 + k) * ((m - k) % n_src) for m in range(n_src)] for k in range(n_src)]
+    n_mics = n_src if n_mics is None else n_mics
+    if n_mics > 2:   # source k arrives first at microphone k
+        delays = [[20 + (3 + k) * ((m - k) % n_mics) for m in range(n_mics)] for k in range(n_src)]
     images = []
     for k in range(n_src):
         s = source(rng, n, independent)
@@ -48,7 +50,7 @@ def mixture(seed=0, seconds=8.0, rt60=0.15, independent=False, n_src=2):
         S = np.fft.rfft(s, nfft)
         images.append(np.stack(
             [np.fft.irfft(S * np.fft.rfft(rir(rng, rt60, delays[k][m]), nfft), nfft)[:n]
-             for m in range(n_src)], axis=1))
+             for m in range(n_mics)], axis=1))
     return sum(images), np.stack([im[:, 0] for im in images])
 
 

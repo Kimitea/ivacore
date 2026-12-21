@@ -38,6 +38,10 @@ def test_stages(X):
     close(estimate(X, "ss-band-tvg-fast"), R.separate(X), X)
     default = R.band_refine(R.subband_split(X, n=20, th_d=4), X)
     close(estimate(X, "ss-band-tvg"), default, X)
+    W = identity(F)
+    for _ in range(160):
+        W = R.sweep_tvg(W, X)
+    close(estimate(X, "tvg-band"), R.band_refine(W, X), X)
 
 
 @pytest.mark.parametrize("model,pra_model", [("laplace", "laplace"), ("tvg", "gauss")])

@@ -10,5 +10,7 @@
  "auxiva/batch": 18.53,
  "auxiva/online": 13.35,
  "ss-band-tvg-fast/batch": 20.61,
- "ss-band-tvg-fast/online": 16.07
+ "ss-band-tvg-fast/online": 16.07,
+ "tvg-band/batch": 20.60,
+ "tvg-band/online": 15.92
 }
