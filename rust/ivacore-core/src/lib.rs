@@ -1,4 +1,4 @@
-//! Rust core of bandiva: determined blind source separation (ISS, subband splitting, band-wise
+//! Rust core of ivacore: determined blind source separation (ISS, subband splitting, band-wise
 //! TVG refinement, AuxIVA-IP), STFT and the block-online processor.
 //!
 //! The NumPy package is the reference implementation; every function here mirrors one there.

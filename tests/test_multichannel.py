@@ -4,8 +4,8 @@ import pyroomacoustics as pra
 import pytest
 import synth
 
-from bandiva import METHODS, OnlineSeparator, STFTConfig, estimate, project_back, separate, stft
-from bandiva.cli import main
+from ivacore import METHODS, OnlineSeparator, STFTConfig, estimate, project_back, separate, stft
+from ivacore.cli import main
 
 CFG = STFTConfig(1024, 256)
 

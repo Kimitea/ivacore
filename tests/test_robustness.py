@@ -2,8 +2,8 @@ import numpy as np
 import pytest
 import synth
 
-from bandiva import METHODS, OnlineSeparator, STFTConfig, separate
-from bandiva.cli import main
+from ivacore import METHODS, OnlineSeparator, STFTConfig, separate
+from ivacore.cli import main
 
 CFG = STFTConfig(1024, 256)
 

@@ -3,7 +3,7 @@ requires = ["maturin>=1.7,<2"]
 build-backend = "maturin"
 
 [project]
-name = "bandiva"
+name = "ivacore"
 version = "0.1.0.dev0"
 description = "Determined 2-channel blind source separation (AuxIVA, ISS, subband splitting, Band-TVG), batch and block-online"
 readme = "README.md"
@@ -17,12 +17,12 @@ io = ["soundfile"]
 test = ["pytest", "scipy", "pyroomacoustics", "soundfile"]
 
 [project.scripts]
-bandiva = "bandiva.cli:main"
+ivacore = "ivacore.cli:main"
 
 [tool.maturin]
 python-source = "src"
-module-name = "bandiva._core"
-manifest-path = "rust/bandiva-py/Cargo.toml"
+module-name = "ivacore._core"
+manifest-path = "rust/ivacore-py/Cargo.toml"
 features = ["pyo3/extension-module"]
 
 [tool.pytest.ini_options]

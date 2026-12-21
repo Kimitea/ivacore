@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 import synth
 
-from bandiva import METHODS, OnlineSeparator, STFTConfig, estimate, project_back, stft
+from ivacore import METHODS, OnlineSeparator, STFTConfig, estimate, project_back, stft
 
 CFG = STFTConfig(1024, 256)
 

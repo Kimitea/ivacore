@@ -1,4 +1,4 @@
-//! Block-online processing. Mirrors bandiva/online.py.
+//! Block-online processing. Mirrors ivacore/online.py.
 use crate::separate::{apply_gains, estimate, output_gains, EstimateOptions, Method};
 use crate::stft::{Stft, StftConfig};
 use crate::{Dims, Error, C32, C64};

@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 import synth
 
-from bandiva import METHODS, OnlineSeparator, separate
+from ivacore import METHODS, OnlineSeparator, separate
 
 BASE = json.loads((pathlib.Path(__file__).parent / "baselines.json").read_text())
 SEEDS = (0, 1, 2)

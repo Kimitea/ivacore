@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 import synth
 
-from bandiva import OnlineSeparator, STFTConfig
+from ivacore import OnlineSeparator, STFTConfig
 
 KW = {"start": 2.0, "update": 1.0, "buffer": 3.0, "config": STFTConfig(1024, 256)}
 

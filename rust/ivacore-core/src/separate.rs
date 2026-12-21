@@ -1,4 +1,4 @@
-//! Batch estimation. Mirrors bandiva/separate.py.
+//! Batch estimation. Mirrors ivacore/separate.py.
 use crate::ip::solve;
 use crate::iss::{band_refine, identity, subband_split, sweep, Model};
 use crate::stft::{Stft, StftConfig};

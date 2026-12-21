@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 import synth
 
-from bandiva import STFTConfig, istft, project_back, stft
+from ivacore import STFTConfig, istft, project_back, stft
 
 
 @pytest.mark.parametrize("seed", [1, 2])

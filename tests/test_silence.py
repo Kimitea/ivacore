@@ -4,8 +4,8 @@ import numpy as np
 import pytest
 import synth
 
-from bandiva import METHODS, STFTConfig, estimate, project_back, stft
-from bandiva.band import make_bands
+from ivacore import METHODS, STFTConfig, estimate, project_back, stft
+from ivacore.band import make_bands
 
 CFG = STFTConfig(1024, 256)
 

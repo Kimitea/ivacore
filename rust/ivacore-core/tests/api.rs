@@ -1,5 +1,5 @@
 //! Behaviour that pure-Rust users rely on; numerical agreement is tested from Python.
-use bandiva_core::{
+use ivacore_core::{
     estimate, identity, project_back, Dims, EstimateOptions, Method, Mode, OnlineConfig,
     OnlineSeparator, Startup, StftConfig, C64,
 };

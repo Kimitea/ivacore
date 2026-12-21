@@ -6,7 +6,7 @@ import pytest
 import synth
 from conftest import NUMPY_STAGES
 
-from bandiva import (
+from ivacore import (
     METHODS,
     OnlineSeparator,
     STFTConfig,
@@ -17,7 +17,7 @@ from bandiva import (
     separate,
     stft,
 )
-from bandiva.band import make_bands
+from ivacore.band import make_bands
 
 core = _backend.core
 if core is None:

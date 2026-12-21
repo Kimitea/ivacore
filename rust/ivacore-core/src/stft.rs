@@ -1,4 +1,4 @@
-//! STFT and inverse with the conventions of bandiva/stft.py.
+//! STFT and inverse with the conventions of ivacore/stft.py.
 use std::sync::Arc;
 
 use realfft::{ComplexToReal, RealFftPlanner, RealToComplex};

@@ -5,7 +5,7 @@ import re
 import subprocess
 import sys
 
-OLD = "bandiva"
+OLD = "ivacore"
 
 
 def main(new):
@@ -25,13 +25,13 @@ def main(new):
         for a, b in forms:
             text = text.replace(a, b)
         path.write_text(text, encoding="utf-8")
-    for old_dir in ("rust/bandiva-core", "rust/bandiva-py", "src/bandiva"):
+    for old_dir in ("rust/ivacore-core", "rust/ivacore-py", "src/ivacore"):
         (root / old_dir).rename(root / old_dir.replace(OLD, new))
     for stale in (root / "src" / new).glob("_core*"):
         stale.unlink()
     this = pathlib.Path(__file__)
     this.write_text(this.read_text().replace(f'OLD = "{OLD}"', f'OLD = "{new}"')
-                    .replace('"rust/bandiva-core", "rust/bandiva-py", "src/bandiva"',
+                    .replace('"rust/ivacore-core", "rust/ivacore-py", "src/ivacore"',
                              f'"rust/{new}-core", "rust/{new}-py", "src/{new}"'))
 
 

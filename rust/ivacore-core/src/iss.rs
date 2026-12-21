@@ -1,4 +1,4 @@
-//! Iterative source steering. Mirrors bandiva/iss.py, subband.py and band.py.
+//! Iterative source steering. Mirrors ivacore/iss.py, subband.py and band.py.
 use crate::{Dims, C32};
 
 const FLOOR: f32 = 1e-10;

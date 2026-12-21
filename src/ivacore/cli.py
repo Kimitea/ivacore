@@ -1,4 +1,4 @@
-"""bandiva input.wav output_prefix [--method ...] [--online]"""
+"""ivacore input.wav output_prefix [--method ...] [--online]"""
 import argparse
 
 import numpy as np
@@ -21,7 +21,7 @@ def main(argv=None):
     try:
         import soundfile as sf
     except ImportError:
-        p.error("the command line tool needs soundfile: pip install 'bandiva[io]'")
+        p.error("the command line tool needs soundfile: pip install 'ivacore[io]'")
     x, fs = sf.read(args.input, always_2d=True)
     if x.shape[1] < 2:
         p.error(f"input has {x.shape[1]} channel; at least 2 are required")

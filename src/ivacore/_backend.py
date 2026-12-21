@@ -1,9 +1,9 @@
-"""Choice between the NumPy reference and the compiled Rust core (bandiva._core)."""
+"""Choice between the NumPy reference and the compiled Rust core (ivacore._core)."""
 import importlib
 import os
 
 try:
-    core = importlib.import_module("bandiva._core")
+    core = importlib.import_module("ivacore._core")
 except ImportError:
     core = None
 
@@ -22,7 +22,7 @@ def resolve(name=None):
     if name not in ("numpy", "rust"):
         raise ValueError("backend must be 'auto', 'numpy' or 'rust'")
     if name not in available_backends():
-        raise ImportError("the Rust core (bandiva._core) is not built")
+        raise ImportError("the Rust core (ivacore._core) is not built")
     return name
 
 
@@ -38,5 +38,5 @@ def get_backend():
     return resolve()
 
 
-if os.environ.get("BANDIVA_BACKEND"):
-    set_backend(os.environ["BANDIVA_BACKEND"])
+if os.environ.get("IVACORE_BACKEND"):
+    set_backend(os.environ["IVACORE_BACKEND"])

@@ -1,7 +1,7 @@
-//! Python bindings: the module bandiva._core. Argument checks that depend on Python types live
-//! here; everything else is in bandiva-core. The GIL is released while computing.
-use bandiva_core as core;
+//! Python bindings: the module ivacore._core. Argument checks that depend on Python types live
+//! here; everything else is in ivacore-core. The GIL is released while computing.
 use core::{Dims, C32, C64};
+use ivacore_core as core;
 use numpy::{
     Element, IntoPyArray, PyArray1, PyArray2, PyArray3, PyArrayMethods, PyReadonlyArray2,
     PyReadonlyArray3, PyUntypedArrayMethods,

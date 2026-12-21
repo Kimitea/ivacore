@@ -1,5 +1,5 @@
 //! Principal-subspace reduction for more microphones than sources. Mirrors `subspace` in
-//! bandiva/separate.py.
+//! ivacore/separate.py.
 use crate::ip::solve;
 use crate::{Dims, C64};
 

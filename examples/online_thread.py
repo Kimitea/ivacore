@@ -7,14 +7,14 @@ import threading
 import numpy as np
 import soundfile as sf
 
-import bandiva
+import ivacore
 
 x, fs = sf.read(sys.argv[1], always_2d=True)
 inbox, results = queue.Queue(), []
 
 
 def worker():
-    separator = bandiva.OnlineSeparator(fs=fs)
+    separator = ivacore.OnlineSeparator(fs=fs)
     while (chunk := inbox.get()) is not None:
         results.append(separator.process(chunk))
     results.append(separator.flush())

@@ -3,7 +3,7 @@ import pytest
 from scipy.signal import istft as sp_istft
 from scipy.signal import stft as sp_stft
 
-from bandiva import STFTConfig, istft, stft
+from ivacore import STFTConfig, istft, stft
 
 
 @pytest.mark.parametrize("n", [1, 100, 2048, 16001])

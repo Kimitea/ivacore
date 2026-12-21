@@ -1,26 +1,26 @@
-# bandiva (provisional name, not released)
+# ivacore (not released)
 
 Blind source separation with **M microphones** (M >= 2) for M sources or fewer, batch and block-online.
 Core in Rust, with a NumPy reference implementation that gives the same results; the only
 Python dependency is NumPy.
 
 ```python
-import bandiva
-y = bandiva.separate(x, fs)          # x: (samples, M) -> y: (samples, M)
-y = bandiva.separate(x, fs, n_src=2) # more microphones than sources -> y: (samples, 2)
+import ivacore
+y = ivacore.separate(x, fs)          # x: (samples, M) -> y: (samples, M)
+y = ivacore.separate(x, fs, n_src=2) # more microphones than sources -> y: (samples, 2)
 
-s = bandiva.OnlineSeparator(fs=16000, channels=2)
+s = ivacore.OnlineSeparator(fs=16000, channels=2)
 out = [s.process(chunk) for chunk in chunks] + [s.flush()]
 ```
 
-Command line (needs `bandiva[io]`): `bandiva mix.wav out [--online] [--sources N]`
+Command line (needs `ivacore[io]`): `ivacore mix.wav out [--online] [--sources N]`
 
 Both versions have the same methods and options. `backend="rust"` (default when built) or
-`backend="numpy"`; `bandiva.set_backend(...)` or the environment variable `BANDIVA_BACKEND`
+`backend="numpy"`; `ivacore.set_backend(...)` or the environment variable `IVACORE_BACKEND`
 sets the default. `normalize=False` (`--no-normalize`) turns off the per-iteration rescaling.
 
 Building from source needs a Rust toolchain (https://rustup.rs). The Rust core can also be used
-on its own (`rust/bandiva-core`). A C ABI and WASM are designed for but not implemented.
+on its own (`rust/ivacore-core`). A C ABI and WASM are designed for but not implemented.
 
 ## Methods
 Proposed here: the **band-wise refinement** stage, in two combinations.

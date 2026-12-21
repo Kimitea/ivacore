@@ -4,9 +4,9 @@ import pytest
 import soundfile as sf
 import synth
 
-from bandiva import METHODS, OnlineSeparator, STFTConfig, estimate, separate, stft
-from bandiva.cli import main
-from bandiva.separate import subspace
+from ivacore import METHODS, OnlineSeparator, STFTConfig, estimate, separate, stft
+from ivacore.cli import main
+from ivacore.separate import subspace
 
 CFG = STFTConfig(1024, 256)
 

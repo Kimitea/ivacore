@@ -6,12 +6,12 @@ import research_bandtvg as R
 import research_online as RO
 import synth
 
-from bandiva import OnlineSeparator, STFTConfig, project_back, stft
-from bandiva.auxiva_ip import auxiva_ip
-from bandiva.band import band_refine
-from bandiva.iss import identity, sweep
-from bandiva.separate import estimate
-from bandiva.subband import subband_split
+from ivacore import OnlineSeparator, STFTConfig, project_back, stft
+from ivacore.auxiva_ip import auxiva_ip
+from ivacore.band import band_refine
+from ivacore.iss import identity, sweep
+from ivacore.separate import estimate
+from ivacore.subband import subband_split
 
 CFG = STFTConfig(2048, 512)
 
@@ -65,7 +65,7 @@ def test_online_matches_research(mode):
     s = OnlineSeparator(method="ss-band-tvg-fast", start=start * hop_s, update=update * hop_s,
                         buffer=buffer * hop_s, mode=mode, config=cfg)
     out = np.concatenate([s.process(mix), s.flush()])
-    from bandiva import istft
+    from ivacore import istft
     ref = istft(Y * scale, cfg, length=len(mix))
     # the research loop normalises the whole signal once, the package each buffer
     assert np.linalg.norm(out - ref) <= 0.05 * np.linalg.norm(ref)

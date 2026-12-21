@@ -1,4 +1,4 @@
-//! Plain AuxIVA with iterative projection, in double precision. Mirrors bandiva/auxiva_ip.py.
+//! Plain AuxIVA with iterative projection, in double precision. Mirrors ivacore/auxiva_ip.py.
 use crate::iss::Model;
 use crate::{Dims, C64};
 

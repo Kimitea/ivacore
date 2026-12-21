@@ -1,5 +1,5 @@
 [workspace]
-members = ["bandiva-core", "bandiva-py"]
+members = ["ivacore-core", "ivacore-py"]
 resolver = "2"
 
 [workspace.package]
