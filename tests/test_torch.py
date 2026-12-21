@@ -6,8 +6,8 @@ import synth
 
 torch = pytest.importorskip("torch")
 
-import ivacore  # noqa: E402
-import ivacore.torch as it  # noqa: E402
+import ivacore
+import ivacore.torch as it
 
 CFG = it.STFTConfig(1024, 256)
 CASES = [(2, 2), (3, 3), (2, 4)]                      # (sources, microphones)

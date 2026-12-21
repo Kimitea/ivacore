@@ -3,13 +3,15 @@ import torch
 
 from ..stft import STFTConfig
 
+_DEFAULT = STFTConfig()
+
 
 def window(cfg, device):
     n = torch.arange(cfg.nfft, dtype=torch.float64, device=device)
     return 0.5 - 0.5 * torch.cos(2 * torch.pi * n / cfg.nfft)
 
 
-def stft(x, cfg=STFTConfig()):
+def stft(x, cfg=_DEFAULT):
     """x: (..., samples, channels) -> (..., freqs, channels, frames) complex128."""
     half = cfg.nfft // 2
     total = x.shape[-2] + 2 * half
@@ -20,7 +22,7 @@ def stft(x, cfg=STFTConfig()):
     return (torch.fft.rfft(frames * win) / win.sum()).movedim(-1, -3)
 
 
-def istft(X, cfg=STFTConfig(), length=None):
+def istft(X, cfg=_DEFAULT, length=None):
     """X: (..., freqs, channels, frames) -> (..., samples, channels) float64."""
     T = X.shape[-1]
     win = window(cfg, X.device)
