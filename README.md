@@ -34,6 +34,9 @@ Proposed here: the **band-wise refinement** stage, in two combinations.
 | `tvg-iss`, `laplace-iss` | ISS (existing) |
 | `auxiva` | plain AuxIVA (iterative projection, Laplace; existing) |
 
+How the band stage works, with figures and related work: [docs/method.md](docs/method.md)
+([日本語](docs/method.ja.md)).
+
 ## More microphones than sources
 Give the number of sources (`n_src`, `--sources`). Each frequency bin is projected onto its n_src principal
 components, expressed in the coordinates of the first n_src microphones, and then separated with the chosen
@@ -72,7 +75,7 @@ singular. `project_back(W, X, per_output=True)` fits each output on its own, as
   `tvg-iss` it improved the result). Real speech has not shown this in our 96 test scenes.
 
 ## Related work
-Subband splitting: Matsumoto & Yatabe, arXiv:2409.09294. Band-wise variance models and
+Details: [docs/method.md](docs/method.md). Subband splitting: Matsumoto & Yatabe, arXiv:2409.09294. Band-wise variance models and
 subband IVA have prior work (e.g. Ikeshita et al., EUSIPCO 2017); no novelty is claimed.
 
 ## Development
