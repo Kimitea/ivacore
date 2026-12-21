@@ -30,6 +30,12 @@ on its own (`rust/bandiva-core`). A C ABI and WASM are designed for but not impl
 | `tvg-iss`, `laplace-iss` | ISS |
 | `auxiva` | plain AuxIVA (iterative projection, Laplace) |
 
+## Results
+On 1440 mixtures (2-4 speakers, measured and simulated rooms) `ss-band-tvg` had the highest mean SI-SDR
+improvement in every speaker/noise condition: 13.5-16.6 dB without added noise, but only 2.4-3.7 dB with
+3-4 speakers and noise, where all methods struggle. Full tables, conditions and limits:
+[docs/evaluation.md](docs/evaluation.md).
+
 ## STFT domain
 `estimate(X, method)` takes `(freqs, M, frames)` and returns `W` `(freqs, M, M)`;
 `project_back(W, X)` gives the source images at microphone 0. It fits all outputs jointly by
