@@ -86,23 +86,25 @@ small part of the wrong bins, and at high frequencies it can add some (TVG→Ban
   speakers between regions (seen on synthetic signals, not on our real speech).
 
 ## Relation to earlier work
-The parts are not new. We did not find the whole recipe, in a web search that was **not exhaustive** and that
-could not read two of the closest papers.
+The parts are not new. We did not find the whole recipe, in a web search that was **not exhaustive**.
 
 | work | what it does | difference | read |
 |---|---|---|---|
 | IVA (Kim et al. 2006; Hiroe 2006), AuxIVA (Ono 2011) | one variance over all bins | no bands | known |
 | ISS (Scheibler & Ono, ICASSP 2020) | the update used here | a solver, not a source model | known |
-| Lee & Jang, EURASIP JASP 2012 (also Jang et al., ICASSP 2007) | IVA with chains of overlapping cliques (bands) | dependency model, apparently fixed during optimisation | **not read** |
+| Lee & Jang, EURASIP JASP 2012 | IVA with 2-16 overlapping cliques (equal or inverse-mel widths), natural gradient | cliques fixed during optimisation; one weight per clique norm, no estimated variance; no coarse-to-fine | full text |
 | Ikeshita et al. (Fujita), EUSIPCO 2017 | **disjoint bands, weights per band and frame**, activity states, EM with permutation alignment | fixed 1-4 bands from the identity; no coarse-to-fine | full text |
-| Shin & Park, IEEE Access 2020 | **cliques with time-varying variances**, estimated with NMF | from the abstract: a richer source model; whether it refines coarse-to-fine is unknown | **abstract only** |
+| Shin & Park, IEEE Access 2020 | **fixed cliques (7 half-overlapping subbands, 39 harmonic sets) with time-varying variances**, direct or NMF, adjustable exponents | from the identity, one set of cliques iterated to convergence; no refinement schedule, no earlier stage | full text, via a summary |
 | ILRMA (Kitamura et al. 2016) | a variance per bin and frame, low-rank (NMF) | low-rank model instead of bands | known |
 | Subband splitting (Matsumoto & Yatabe, arXiv:2409.09294) | subbands one after another | our first stage (their downward order); no refinement afterwards | text of the preprint |
 | Switching IVA (Nakatani et al., arXiv:2111.10574) | "coarse" model for W, "fine" model for other parameters | not a schedule of bands | searched passages |
 
 So what can be said: band-wise time-varying variances are **prior work**. The candidate contribution is the
 recipe *settle the assignment first, then raise the number of bands, warm-started, with the same likelihood and
-update*, together with its measured behaviour. Before calling it new in a publication, the two unread papers
-and a database and patent search are still needed.
+update*, together with its measured behaviour. Before calling it new in a publication, a literature database
+and patent search is still needed.
+
+Lee & Jang also report that with more than 8 equal cliques, optimised directly, the separation got clearly
+worse. This fits what we see when many bands are started from the identity matrix.
 
 Figures use LibriSpeech (CC BY 4.0) and dEchorate (CC BY 4.0) recordings.
