@@ -1,5 +1,7 @@
 # Separation results
 
+[Listening samples](samples/README.md)
+
 Measured 2026-12-20/21. All values are improvements over microphone 0 of the mixture, averaged over speakers.
 References are the reverberant source images at microphone 0.
 
@@ -29,7 +31,7 @@ References are the reverberant source images at microphone 0.
 | 4, none | 13.5 [12.9, 14.1] | 10.9 [10.2, 11.5] | 11.1 [10.4, 11.8] | 10.9 [10.4, 11.5] | 7.3 [6.7, 7.9] | 2.9 [2.3, 3.5] | 3.5 [3.1, 3.9] | 4.4 [4.0, 4.9] |
 | 4, 20 dB | 2.4 [2.0, 2.7] | -2.1 [-2.5, -1.8] | 1.4 [1.0, 1.7] | 1.8 [1.5, 2.1] | 0.9 [0.6, 1.2] | -0.0 [-0.3, 0.3] | -0.5 [-0.7, -0.2] | 0.1 [-0.1, 0.4] |
 
-![distribution over mixtures](evaluation_distribution.png)
+![distribution over mixtures](images/evaluation_distribution.png)
 
 ## Proposed against existing methods
 SI-SDR improvement of the proposed method minus that of the existing one (dB, paired, 95% interval) / share of

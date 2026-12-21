@@ -1,0 +1,4 @@
+Speech: LibriSpeech test-clean (V. Panayotov, G. Chen, D. Povey, S. Khudanpur, ICASSP 2015), CC BY 4.0, https://openslr.org/12
+Room impulse responses: dEchorate v1.0 (D. Di Carlo, P. Tandeitnik, C. Foy, N. Bertin, A. Deleforge, S. Gannot, 2021), CC BY 4.0, https://zenodo.org/records/5562386
+Changes: utterances joined and peak-normalised, convolved with the room responses, mixed, resampled to 16 kHz, separated, encoded as MP3.
+These audio files are provided under CC BY 4.0, https://creativecommons.org/licenses/by/4.0/

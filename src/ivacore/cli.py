@@ -3,12 +3,14 @@ import argparse
 
 import numpy as np
 
+from . import __version__
 from .online import OnlineSeparator
 from .separate import METHODS, separate
 
 
 def main(argv=None):
     p = argparse.ArgumentParser(description="Separate an M-channel recording into M sources, or fewer (--sources).")
+    p.add_argument("--version", action="version", version=__version__)
     p.add_argument("input")
     p.add_argument("prefix", help="writes PREFIX_1.wav ... PREFIX_N.wav (one per source)")
     p.add_argument("--method", choices=METHODS, default="ss-band-tvg")

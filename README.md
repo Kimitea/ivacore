@@ -1,103 +1,95 @@
-# ivacore (not released)
+# ivacore
 
-Blind source separation with **M microphones** (M >= 2) for M sources or fewer, batch and block-online.
-Core in Rust, with a NumPy reference implementation that gives the same results; the only
-Python dependency is NumPy.
+[日本語](docs/ja/README.md)
 
-```python
-import ivacore
-y = ivacore.separate(x, fs)          # x: (samples, M) -> y: (samples, M)
-y = ivacore.separate(x, fs, n_src=2) # more microphones than sources -> y: (samples, 2)
+Blind source separation by independent vector analysis (IVA): from an M-microphone recording,
+recover the speech of up to M speakers without training data or knowledge of the room.
 
-s = ivacore.OnlineSeparator(fs=16000, channels=2)
-out = [s.process(chunk) for chunk in chunks] + [s.flush()]
+- Batch and block-online processing
+- A Rust core and a NumPy reference implementation with the same methods and options
+- Optional [PyTorch](docs/usage.md#pytorch) version with batches, GPU tensors and gradients
+- A command line tool
+
+Not released yet: there is no package on PyPI.
+
+## Install
+Building from source needs Python 3.10 or later and a [Rust toolchain](https://rustup.rs).
+
+```sh
+git clone https://github.com/Kimitea/ivacore.git
+cd ivacore
+pip install ".[io]"      # io: reading and writing audio files, needed by the command line tool
 ```
 
-Command line (needs `ivacore[io]`): `ivacore mix.wav out [--online] [--sources N]`
+`make help` lists the other ways to build it, including a Debian package
+([docs/build.md](docs/build.md)).
 
-Both versions have the same methods and options. `backend="rust"` (default when built) or
-`backend="numpy"`; `ivacore.set_backend(...)` or the environment variable `IVACORE_BACKEND`
-sets the default. `normalize=False` (`--no-normalize`) turns off the per-iteration rescaling.
+## Quick start
+```python
+import ivacore
 
-Building from source needs a Rust toolchain (https://rustup.rs). The Rust core can also be used
-on its own (`rust/ivacore-core`). A C ABI and WASM are designed for but not implemented.
+y = ivacore.separate(x, fs)          # x: (samples, M) -> y: (samples, M)
+y = ivacore.separate(x, fs, n_src=2) # more microphones than speakers -> y: (samples, 2)
+```
+
+```sh
+ivacore mix.wav out                  # writes out_1.wav, out_2.wav, ...
+```
+
+Online processing, PyTorch, the STFT-domain functions and all options: [docs/usage.md](docs/usage.md).
 
 ## Methods
-Proposed here: the **band-wise refinement** stage, in two combinations.
+The element proposed here is a **band-wise refinement** stage, which lets the time-varying variance
+of each speaker differ between frequency bands ([how it works](docs/method.md)).
 
 | name | what it is |
 |---|---|
-| `ss-band-tvg` (default, proposed) | subband splitting, then band-wise time-varying variance refinement |
-| `ss-band-tvg-fast` | the same with 6 instead of 20 subband sweeps; about 3-4 times faster |
-| `tvg-band` (proposed, variant) | TVG-ISS, then the same refinement |
+| `ss-band-tvg` (default, proposed) | subband splitting, then band-wise refinement |
+| `ss-band-tvg-fast` | the same with fewer subband sweeps; about 3-4 times faster |
+| `tvg-band` (proposed, variant) | TVG-ISS, then band-wise refinement |
 | `ss-tvg` | subband splitting with TVG-ISS (existing) |
 | `tvg-iss`, `laplace-iss` | ISS (existing) |
-| `auxiva` | plain AuxIVA (iterative projection, Laplace; existing) |
-
-How the band stage works, with figures and related work: [docs/method.md](docs/method.md)
-([日本語](docs/method.ja.md)).
-
-## PyTorch
-`pip install "ivacore[torch]"` (the other functions do not need PyTorch).
-
-```python
-import ivacore.torch
-y = ivacore.torch.separate(x, fs)   # x: ([batch,] samples, M) tensor -> same device and dtype
-```
-
-`separate`, `estimate`, `project_back`, `stft` and `istft` take the same arguments as the NumPy
-versions (no `backend`) and accept a leading batch dimension. Batch items are separated
-independently. Gradients flow through the iterations; use `.detach()` or `torch.no_grad()` when
-they are not needed. Online processing is not included.
-
-- **Gradients need much memory**, because every sweep is kept: for one 4 s, 2-channel item on CPU,
-  about 2 GB with `ss-band-tvg` and 0.65 GB with `ss-band-tvg-fast` (0.04 GB without gradients).
-- Only finiteness of the gradient has been checked, not its usefulness for training; through many
-  iterations it can become very large.
-- Padding items of different lengths to a common length may change their results slightly.
-- Tested on CPU only. The device follows the input; CUDA has not been run.
-
-## More microphones than sources
-Give the number of sources (`n_src`, `--sources`). Each frequency bin is projected onto its n_src principal
-components, expressed in the coordinates of the first n_src microphones, and then separated with the chosen
-method; outputs are scaled to microphone 0 as usual. `W` is `(freqs, n_src, M)`. With noise at SNR 20 dB and
-3 or 4 sources at 4 to 8 microphones, this with `ss-band-tvg` was above OverIVA on 12 development scenes
-([docs/verification.md](docs/verification.md)). The number of sources is not estimated.
+| `auxiva` | AuxIVA with iterative projection (existing) |
 
 ## Results
-On 1440 mixtures (2-4 speakers, measured and simulated rooms, as many microphones as speakers), `ss-band-tvg`
-had the highest mean SI-SDR improvement in every speaker/noise condition against SS-TVG, TVG-ISS, AuxIVA and
-ILRMA: 13.5-16.6 dB without added noise, but only 2.4-3.7 dB with 3-4 speakers and noise, where all methods
-struggle. `tvg-band` was also above the existing methods without noise (level with SS-TVG for 4 speakers), but
-with noise it was not above `ss-tvg`. Full tables, conditions and limits: [docs/evaluation.md](docs/evaluation.md).
+Mean SI-SDR improvement (dB; higher is better) over 1440 mixtures in measured and simulated rooms,
+with as many microphones as speakers. ILRMA and AuxIVA are from pyroomacoustics.
 
-## STFT domain
-`estimate(X, method)` takes `(freqs, M, frames)` and returns `W` `(freqs, M, M)`;
-`project_back(W, X)` gives the source images at microphone 0. It fits all outputs jointly by
-least squares, which equals the inverse of `W` where that exists and stays bounded where `W` is
-singular. `project_back(W, X, per_output=True)` fits each output on its own, as
-`pyroomacoustics.bss.projection_back` does; on our 108 MIRD and simulated scenes this lost
-0.4-3.3 dB on average (up to 15 dB on one scene).
+| speakers, noise | `ss-band-tvg` | `tvg-band` | `ss-tvg` | `tvg-iss` | ILRMA | AuxIVA |
+|---|---|---|---|---|---|---|
+| 2, none | **16.6** | 15.6 | 14.2 | 11.4 | 11.5 | 7.8 |
+| 3, none | **15.0** | 13.5 | 12.5 | 9.5 | 8.0 | 5.9 |
+| 4, none | **13.5** | 11.1 | 10.9 | 7.3 | 2.9 | 3.5 |
+| 2, SNR 20 dB | **10.3** | 8.3 | 8.9 | 5.9 | 5.4 | 4.4 |
+| 3, SNR 20 dB | **3.7** | 3.1 | 3.1 | 2.7 | 1.1 | 0.9 |
+| 4, SNR 20 dB | **2.4** | 1.4 | 1.8 | 0.9 | 0.0 | -0.5 |
+
+With noise and 3 or 4 speakers all methods do poorly and the differences are small.
+AuxIVA here uses the same 8192-sample STFT as the others; its figures with 4096 samples, confidence
+intervals, run times, online results and limits of the comparison are in
+[docs/evaluation.md](docs/evaluation.md).
+
+**[Listening samples](docs/samples/README.md)**
 
 ## Limitations
 - No more sources than microphones. The number of sources is not estimated. No noise suppression, no
   moving sources.
-- With noise (SNR 20 dB) and 3 or 4 sources, `ss-band-tvg-fast` was worse than `tvg-iss`;
-  use the default there.
-- Online mode loses more with 3-4 sources; its real-room check is small (12 scenes, 12 s clips).
-- Evaluated at 16 kHz. At 10 dB SNR the band refinement gave almost no gain.
-- Online mode is **not low latency**: 512 ms window and nothing before the first estimate
-  (4 s). Estimation runs inside `process()`; keep it off the audio thread.
-- Output order of the sources is arbitrary.
-- The `ss-*` methods can fail when the frequency bands of a source get louder and quieter
-  independently of each other: on such synthetic signals the **subband-splitting (SS) stage**
-  swapped the source order between bands. The band refinement was not the cause (started from
-  `tvg-iss` it improved the result). Real speech has not shown this in our 96 test scenes.
+- With noise (SNR 20 dB) and 3 or 4 speakers, `ss-band-tvg-fast` was worse than `tvg-iss`; use the
+  default there.
+- Evaluated at 16 kHz. At 10 dB SNR the band-wise refinement gave almost no gain.
+- Online mode is **not low latency**: a 512 ms window, and the first estimate after 4 s. It loses more
+  than batch processing with 3-4 speakers, and its real-room check is small.
+- The order of the outputs is arbitrary.
+- The `ss-*` methods can swap sources between frequency bands when the bands of a source get louder
+  and quieter independently of each other. This was seen on synthetic signals, not on real speech.
+- Tested by the author on Linux aarch64 only.
 
 ## Related work
-Details: [docs/method.md](docs/method.md). Subband splitting: Matsumoto & Yatabe, arXiv:2409.09294. Band-wise variance models and
-subband IVA have prior work (e.g. Ikeshita et al., EUSIPCO 2017); no novelty is claimed.
+Subband splitting follows Matsumoto & Yatabe,
+[arXiv:2409.09294](https://arxiv.org/abs/2409.09294). Band-wise variance models in IVA have prior
+work (for example Ikeshita et al., EUSIPCO 2017); no novelty is claimed. Details:
+[docs/method.md](docs/method.md).
 
-## Development
-    pip install -e ".[test]" && pytest
-License: Apache-2.0.
+## License
+[Apache-2.0](LICENSE). The listening samples are CC BY 4.0, see
+[their credits](docs/samples/CREDITS.txt).

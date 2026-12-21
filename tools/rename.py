@@ -19,7 +19,7 @@ def main(new):
         if name.startswith("tests/reference/") or name == "tools/rename.py":
             continue
         path = root / name
-        if path.suffix == ".png":
+        if path.suffix in (".png", ".mp3"):
             continue
         text = path.read_text(encoding="utf-8")
         for a, b in forms:

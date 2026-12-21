@@ -1,6 +1,6 @@
 # Band-wise refinement: the method and why it works
 
-Japanese version: [method.ja.md](method.ja.md)
+[日本語](ja/method.md)
 
 ## In one paragraph
 IVA decides which output belongs to which speaker by letting **all frequency bins share one time-varying variance**.
@@ -32,7 +32,7 @@ longer guaranteed: on 60 scenes the value of `J_B` (logarithms clipped at the fl
 1080 iterations.
 
 ## The stages
-![which bins share a variance at each step](method_grouping.png)
+![which bins share a variance at each step](images/method_grouping.png)
 
 Blue marks the bins that share one variance and are being updated.
 
@@ -43,7 +43,7 @@ Blue marks the bins that share one variance and are being updated.
 
 What the variance looks like at each number of bands (same signal in every panel):
 
-![variance model at 1, 16, 64, 256 bands](method_variance.png)
+![variance model at 1, 16, 64, 256 bands](images/method_variance.png)
 
 With one group, a frame gets a single weight from its total energy, which the low frequencies dominate. With
 more bands the weight follows where the speaker's energy actually is, so frames that matter for one region are
@@ -54,7 +54,7 @@ One example: 3 speakers in a measured room (dEchorate, RT60 about 0.16 s), the m
 The top panels show, for each bin (vertical) and step (horizontal), how much better the output is than the
 microphone signal. A bin not yet visited by SS still holds its initial (identity) filter.
 
-![improvement per frequency along the optimisation](method_progress.png)
+![improvement per frequency along the optimisation](images/method_progress.png)
 
 The same, averaged over 60 scenes (dEchorate, 3 speakers, no added noise):
 
