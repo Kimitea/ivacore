@@ -8,8 +8,8 @@ help:
 	@echo "make dev    - .venv with the library (editable) and the test tools"
 	@echo "make test   - run the tests (about 15 minutes)"
 	@echo "make lint   - ruff, rustfmt, clippy and the Rust tests"
-	@echo "make dist   - wheel and source distribution in dist/"
-	@echo "make deb    - Debian package in dist/"
+	@echo "make dist   - manylinux wheels (x86_64, aarch64) and source distribution in dist/"
+	@echo "make deb    - Debian packages (amd64, arm64) in dist/"
 	@echo "make clean  - remove build results"
 
 $(VENV_PY):
@@ -26,10 +26,14 @@ lint: dev
 	cd rust && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test -p ivacore-core
 
 dist:
-	uv build --out-dir dist
+	uv build --sdist --out-dir dist
+	tools/build_wheel.sh x86_64 dist
+	tools/build_wheel.sh aarch64 dist
+	uvx twine check --strict dist/*.whl dist/*.tar.gz
 
 deb:
-	tools/build_deb.sh
+	tools/build_deb.sh amd64
+	tools/build_deb.sh arm64
 
 clean:
 	rm -rf dist build rust/target

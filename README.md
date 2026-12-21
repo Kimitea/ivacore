@@ -1,13 +1,13 @@
 # ivacore
 
-[日本語](docs/ja/README.md)
+[日本語](https://github.com/Kimitea/ivacore/blob/main/docs/ja/README.md)
 
 Blind source separation by independent vector analysis (IVA): from an M-microphone recording,
 recover the speech of up to M speakers without training data or knowledge of the room.
 
 - Batch and block-online processing
 - A Rust core and a NumPy reference implementation with the same methods and options
-- Optional [PyTorch](docs/usage.md#pytorch) version with batches, GPU tensors and gradients
+- Optional [PyTorch](https://github.com/Kimitea/ivacore/blob/main/docs/usage.md#pytorch) version with batches, GPU tensors and gradients
 - A command line tool
 
 Not released yet: there is no package on PyPI.
@@ -22,7 +22,7 @@ pip install ".[io]"      # io: reading and writing audio files, needed by the co
 ```
 
 `make help` lists the other ways to build it, including a Debian package
-([docs/build.md](docs/build.md)).
+([docs/build.md](https://github.com/Kimitea/ivacore/blob/main/docs/build.md)).
 
 ## Quick start
 ```python
@@ -36,11 +36,11 @@ y = ivacore.separate(x, fs, n_src=2) # more microphones than speakers -> y: (sam
 ivacore mix.wav out                  # writes out_1.wav, out_2.wav, ...
 ```
 
-Online processing, PyTorch, the STFT-domain functions and all options: [docs/usage.md](docs/usage.md).
+Online processing, PyTorch, the STFT-domain functions and all options: [docs/usage.md](https://github.com/Kimitea/ivacore/blob/main/docs/usage.md).
 
 ## Methods
 The element proposed here is a **band-wise refinement** stage, which lets the time-varying variance
-of each speaker differ between frequency bands ([how it works](docs/method.md)).
+of each speaker differ between frequency bands ([how it works](https://github.com/Kimitea/ivacore/blob/main/docs/method.md)).
 
 | name | what it is |
 |---|---|
@@ -67,9 +67,9 @@ with as many microphones as speakers. ILRMA and AuxIVA are from pyroomacoustics.
 With noise and 3 or 4 speakers all methods do poorly and the differences are small.
 AuxIVA here uses the same 8192-sample STFT as the others; its figures with 4096 samples, confidence
 intervals, run times, online results and limits of the comparison are in
-[docs/evaluation.md](docs/evaluation.md).
+[docs/evaluation.md](https://github.com/Kimitea/ivacore/blob/main/docs/evaluation.md).
 
-**[Listening samples](docs/samples/README.md)**
+**[Listening samples](https://github.com/Kimitea/ivacore/blob/main/docs/samples/README.md)**
 
 ## Limitations
 - No more sources than microphones. The number of sources is not estimated. No noise suppression, no
@@ -82,14 +82,14 @@ intervals, run times, online results and limits of the comparison are in
 - The order of the outputs is arbitrary.
 - The `ss-*` methods can swap sources between frequency bands when the bands of a source get louder
   and quieter independently of each other. This was seen on synthetic signals, not on real speech.
-- Tested by the author on Linux aarch64 only.
+- Tested on Linux only, mainly on aarch64.
 
 ## Related work
 Subband splitting follows Matsumoto & Yatabe,
 [arXiv:2409.09294](https://arxiv.org/abs/2409.09294). Band-wise variance models in IVA have prior
 work (for example Ikeshita et al., EUSIPCO 2017); no novelty is claimed. Details:
-[docs/method.md](docs/method.md).
+[docs/method.md](https://github.com/Kimitea/ivacore/blob/main/docs/method.md).
 
 ## License
-[Apache-2.0](LICENSE). The listening samples are CC BY 4.0, see
-[their credits](docs/samples/CREDITS.txt).
+[Apache-2.0](https://github.com/Kimitea/ivacore/blob/main/LICENSE). The listening samples are CC BY 4.0, see
+[their credits](https://github.com/Kimitea/ivacore/blob/main/docs/samples/CREDITS.txt).

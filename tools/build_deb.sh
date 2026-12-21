@@ -1,12 +1,19 @@
 #!/bin/sh
-# Build dist/ivacore_VERSION_ARCH.deb from a wheel. The Rust extension uses the stable ABI (abi3),
-# so one package serves every system python3 from 3.10 on.
+# tools/build_deb.sh [amd64|arm64]   (default: this machine)
+# Build dist/ivacore_VERSION_ARCH.deb from a manylinux wheel. The Rust extension uses the stable ABI
+# (abi3), so one package serves every system python3 from 3.10 on.
 set -eu
 cd "$(dirname "$0")/.."
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-uv build --wheel --out-dir "$work/wheel"
+arch=${1:-$(dpkg --print-architecture)}
+case $arch in
+    amd64) machine=x86_64 ;;
+    arm64) machine=aarch64 ;;
+    *) echo "unknown architecture: $arch (amd64 or arm64)" >&2; exit 1 ;;
+esac
+tools/build_wheel.sh "$machine" "$work/wheel"
 root="$work/root"
 site="$root/usr/lib/python3/dist-packages"
 mkdir -p "$site" "$root/usr/bin" "$root/usr/share/doc/ivacore" "$root/DEBIAN" dist
@@ -26,8 +33,8 @@ cp README.md NOTICE "$root/usr/share/doc/ivacore/"
 cp LICENSE "$root/usr/share/doc/ivacore/copyright"
 
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' pyproject.toml | sed 's/\.dev/~dev/')
-arch=$(dpkg --print-architecture)
-glibc=$(objdump -T "$site"/ivacore/_core*.so | grep -o 'GLIBC_[0-9.]*' | cut -d_ -f2 | sort -uV | tail -1)
+# readelf, unlike objdump, also reads binaries of the other architecture
+glibc=$(readelf -V "$site"/ivacore/_core*.so | grep -o 'GLIBC_[0-9.]*' | cut -d_ -f2 | sort -uV | tail -1)
 cat > "$root/DEBIAN/control" <<CONTROL
 Package: ivacore
 Version: $version
