@@ -37,6 +37,26 @@ Proposed here: the **band-wise refinement** stage, in two combinations.
 How the band stage works, with figures and related work: [docs/method.md](docs/method.md)
 ([日本語](docs/method.ja.md)).
 
+## PyTorch
+`pip install "ivacore[torch]"` (the other functions do not need PyTorch).
+
+```python
+import ivacore.torch
+y = ivacore.torch.separate(x, fs)   # x: ([batch,] samples, M) tensor -> same device and dtype
+```
+
+`separate`, `estimate`, `project_back`, `stft` and `istft` take the same arguments as the NumPy
+versions (no `backend`) and accept a leading batch dimension. Batch items are separated
+independently. Gradients flow through the iterations; use `.detach()` or `torch.no_grad()` when
+they are not needed. Online processing is not included.
+
+- **Gradients need much memory**, because every sweep is kept: for one 4 s, 2-channel item on CPU,
+  about 2 GB with `ss-band-tvg` and 0.65 GB with `ss-band-tvg-fast` (0.04 GB without gradients).
+- Only finiteness of the gradient has been checked, not its usefulness for training; through many
+  iterations it can become very large.
+- Padding items of different lengths to a common length may change their results slightly.
+- Tested on CPU only. The device follows the input; CUDA has not been run.
+
 ## More microphones than sources
 Give the number of sources (`n_src`, `--sources`). Each frequency bin is projected onto its n_src principal
 components, expressed in the coordinates of the first n_src microphones, and then separated with the chosen

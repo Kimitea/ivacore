@@ -14,6 +14,7 @@ from ivacore.iss import identity, sweep, sweep_band
 from ivacore.subband import subband_split
 
 NUMPY_ONLY = {"test_reference",   # compares the NumPy reference with the research code
+              "test_torch",       # compares PyTorch with the NumPy reference itself
               "test_backends"}    # compares the two backends itself
 
 if os.environ.get("IVACORE_REQUIRE_RUST") == "1" and _backend.core is None:

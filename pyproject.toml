@@ -5,7 +5,7 @@ build-backend = "maturin"
 [project]
 name = "ivacore"
 version = "0.1.0.dev0"
-description = "Determined 2-channel blind source separation (AuxIVA, ISS, subband splitting, Band-TVG), batch and block-online"
+description = "Multichannel blind source separation (AuxIVA, ISS, subband splitting, Band-TVG), batch and block-online"
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
@@ -14,6 +14,7 @@ dependencies = ["numpy>=1.24"]
 
 [project.optional-dependencies]
 io = ["soundfile"]
+torch = ["torch>=2.1"]
 test = ["pytest", "scipy", "pyroomacoustics", "soundfile"]
 
 [project.scripts]

@@ -25,6 +25,18 @@ jobs:
       - run: python -m pip install -e ".[test]"
       - run: python -m pytest -q
 
+  torch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: rustup update stable --no-self-update
+      - run: python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install -e ".[test]"
+      - run: python -m pytest -q tests/test_torch.py
+
   lowest-numpy:
     runs-on: ubuntu-latest
     steps:
