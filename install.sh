@@ -51,4 +51,13 @@ tar -xzf "$archive" -C "$work"
 mkdir -p "$prefix/bin"
 install -m 755 "$work"/ivacore-*/ivacore "$prefix/bin/ivacore"
 echo "installed $prefix/bin/ivacore ($("$prefix/bin/ivacore" --version))"
-case :$PATH: in *:"$prefix/bin":*) ;; *) echo "add $prefix/bin to PATH to run it" ;; esac
+case :$PATH: in
+    *:"$prefix/bin":*) ;;
+    *)
+        echo
+        echo "$prefix/bin is not in your PATH, so 'ivacore' will not be found yet."
+        echo "Add it (for example to ~/.bashrc or ~/.zshrc) and open a new shell:"
+        echo "    export PATH=\"$prefix/bin:\$PATH\""
+        echo "(this script does not edit your shell settings)"
+        ;;
+esac

@@ -10,25 +10,21 @@
 
 ### コマンドラインツールだけ入れる（Python も Rust も不要）
 Linux（x86_64 / aarch64）用の静的リンクされた実行ファイル 1 つで、多チャンネルの WAV を分離します。
-次のどれかを選んでください。ファイルは [Releases](https://github.com/Kimitea/ivacore/releases) にあります。
+ファイルは [Releases](https://github.com/Kimitea/ivacore/releases) にあります。
 
 ```sh
-# 1. インストールスクリプト: SHA-256 を確認し ~/.local/bin/ivacore に入れる
 curl -fsSL https://github.com/Kimitea/ivacore/releases/latest/download/install.sh | sh
-
-# 2. tar.gz: 展開してそのまま実行
-tar xzf ivacore-*-$(uname -m)-linux.tar.gz && ./ivacore-*/ivacore mix.wav
-
-# 3. Debian / Ubuntu パッケージ（依存なし。amd64 か arm64）
-sudo dpkg -i ivacore-cli_*_$(dpkg --print-architecture).deb
 ```
+スクリプトは SHA-256 を確認し、`~/.local/bin/ivacore` に入れます。`~/.local/bin` が `PATH` に入っていなければ、
+追加するコマンド（例: `~/.bashrc` に `export PATH="$HOME/.local/bin:$PATH"`）を表示します。
+シェルの設定ファイルは書き換えません。`--version X.Y.Z` で版を、`--prefix DIR` で入れ先を指定できます。
+アンインストールは `~/.local/bin/ivacore` を消すだけです。
 
 ```sh
 ivacore mix.wav          # mix_1.wav, mix_2.wav, ... を出力
 ```
-スクリプトは `--version X.Y.Z` で版を、`--prefix DIR` で入れ先を指定できます。リポジトリが非公開のあいだは、
-上の `curl` は使えないので、`gh release download` でファイルを取得してください。扱える音声形式は
-[usage.md](../usage.md#-audio-formats)（英語）にあります。
+リポジトリが非公開のあいだは、上の `curl` は使えないので、`gh release download` でファイルを取得してください。
+扱える音声形式は [usage.md](../usage.md#-audio-formats)（英語）にあります。
 
 ### Python パッケージ（ライブラリとコマンド）
 ソースからのビルドには Python 3.10 以降と [Rust ツールチェーン](https://rustup.rs)が必要です。

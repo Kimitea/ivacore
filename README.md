@@ -16,26 +16,24 @@ Not released yet: there is no package on PyPI.
 
 ### Command line tool only (no Python, no Rust)
 A single static binary for Linux (x86_64 and aarch64) that separates a multichannel WAV file.
-Pick one of the following. The files are on the
+The files are on the
 [Releases page](https://github.com/Kimitea/ivacore/releases).
 
 ```sh
-# 1. install script: checks the SHA-256 sum, installs to ~/.local/bin/ivacore
 curl -fsSL https://github.com/Kimitea/ivacore/releases/latest/download/install.sh | sh
-
-# 2. tar.gz: unpack and run
-tar xzf ivacore-*-$(uname -m)-linux.tar.gz && ./ivacore-*/ivacore mix.wav
-
-# 3. Debian / Ubuntu package (no dependencies; use amd64 or arm64)
-sudo dpkg -i ivacore-cli_*_$(dpkg --print-architecture).deb
 ```
+The script checks the SHA-256 sum and installs `~/.local/bin/ivacore`. If `~/.local/bin` is not in your
+`PATH`, it prints the line to add (for example to `~/.bashrc`):
+`export PATH="$HOME/.local/bin:$PATH"`. It does not edit your shell settings. Options:
+`--version X.Y.Z` for a specific release, `--prefix DIR` for another location.
+To uninstall, delete `~/.local/bin/ivacore`.
 
 ```sh
 ivacore mix.wav          # writes mix_1.wav, mix_2.wav, ...
 ```
-The script takes `--version X.Y.Z` for a specific release and `--prefix DIR` for another
-location. While the repository is private, download the files with `gh release download`
-instead. Supported audio formats: [docs/usage.md](https://github.com/Kimitea/ivacore/blob/main/docs/usage.md#-audio-formats).
+While the repository is private, the `curl` command does not work; download the files with
+`gh release download` instead. Supported audio formats:
+[docs/usage.md](https://github.com/Kimitea/ivacore/blob/main/docs/usage.md#-audio-formats).
 
 ### Python package (library and command)
 Building from source needs Python 3.10 or later and a [Rust toolchain](https://rustup.rs).
