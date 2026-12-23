@@ -1,5 +1,5 @@
 [workspace]
-members = ["ivacore-core", "ivacore-py"]
+members = ["ivacore-core", "ivacore-py", "ivacore-cli"]
 resolver = "2"
 
 [workspace.package]

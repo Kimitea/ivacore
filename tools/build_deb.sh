@@ -40,6 +40,7 @@ Package: ivacore
 Version: $version
 Architecture: $arch
 Maintainer: Kimitea <129931698+Kimitea@users.noreply.github.com>
+Conflicts: ivacore-cli
 Depends: libc6 (>= $glibc), python3 (>= 3.10), python3-numpy (>= 1:1.24), python3-soundfile
 Section: sound
 Priority: optional

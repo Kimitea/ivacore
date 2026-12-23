@@ -1,0 +1,253 @@
+//! `ivacore input.wav output_prefix [--method ...] [--online]`: the command line tool as one static
+//! binary. Same options and output as the Python command (`ivacore.cli`); WAV files only.
+use std::process::ExitCode;
+
+use ivacore_core::{
+    separate, EstimateOptions, Method, Mode, OnlineConfig, OnlineSeparator, Startup, StftConfig,
+};
+
+const VERSION: &str = match option_env!("IVACORE_VERSION") {
+    Some(v) => v,
+    None => env!("CARGO_PKG_VERSION"),
+};
+
+const METHODS: [&str; 7] =
+    ["ss-band-tvg", "ss-band-tvg-fast", "tvg-band", "ss-tvg", "tvg-iss", "laplace-iss", "auxiva"];
+
+const USAGE: &str =
+    "usage: ivacore [-h] [--version] [--method METHOD] [--sources SOURCES] [--online]
+               [--no-normalize] [--backend {auto,rust}]
+               input prefix";
+
+const HELP: &str = "Separate an M-channel recording into M sources, or fewer (--sources).
+
+positional arguments:
+  input                 WAV file (16/24/32-bit integer or 32-bit float PCM), at least 2 channels
+  prefix                writes PREFIX_1.wav ... PREFIX_N.wav (one per source, 32-bit float)
+
+options:
+  -h, --help            show this help message and exit
+  --version             show the version and exit
+  --method METHOD       ss-band-tvg (default), ss-band-tvg-fast, tvg-band, ss-tvg, tvg-iss,
+                        laplace-iss, auxiva
+  --sources SOURCES     number of sources (default: one per channel)
+  --online              block-online processing
+  --no-normalize        do not rescale the outputs after every iteration
+  --backend {auto,rust} accepted for compatibility with the Python command; this binary always
+                        uses the Rust implementation";
+
+#[derive(Debug, PartialEq)]
+struct Args {
+    input: String,
+    prefix: String,
+    method: String,
+    sources: Option<usize>,
+    online: bool,
+    normalize: bool,
+}
+
+enum Parsed {
+    Run(Args),
+    Exit(String), // printed on stdout, exit 0
+}
+
+/// argparse-like: options anywhere, `--opt value` or `--opt=value`.
+fn parse(argv: &[String]) -> Result<Parsed, String> {
+    let mut method = "ss-band-tvg".to_string();
+    let (mut sources, mut online, mut normalize) = (None, false, true);
+    let mut pos: Vec<String> = Vec::new();
+    let mut it = argv.iter();
+    while let Some(a) = it.next() {
+        let (key, inline) = match a.split_once('=') {
+            Some((k, v)) if k.starts_with("--") => (k, Some(v.to_string())),
+            _ => (a.as_str(), None),
+        };
+        let mut value = |name: &str| -> Result<String, String> {
+            inline
+                .clone()
+                .or_else(|| it.next().cloned())
+                .ok_or_else(|| format!("argument {name}: expected one argument"))
+        };
+        match key {
+            "-h" | "--help" => return Ok(Parsed::Exit(format!("{USAGE}\n\n{HELP}"))),
+            "--version" => return Ok(Parsed::Exit(VERSION.to_string())),
+            "--method" => {
+                method = value("--method")?;
+                if !METHODS.contains(&method.as_str()) {
+                    return Err(format!(
+                        "argument --method: invalid choice: '{method}' (choose from {})",
+                        METHODS.join(", ")
+                    ));
+                }
+            }
+            "--sources" => {
+                let v = value("--sources")?;
+                sources = Some(
+                    v.parse::<usize>()
+                        .map_err(|_| format!("argument --sources: invalid int value: '{v}'"))?,
+                );
+            }
+            "--online" => online = true,
+            "--no-normalize" => normalize = false,
+            "--backend" => match value("--backend")?.as_str() {
+                "auto" | "rust" => {}
+                "numpy" => return Err("--backend numpy needs the Python command; this binary only has the Rust implementation".into()),
+                v => return Err(format!("argument --backend: invalid choice: '{v}' (choose from auto, rust)")),
+            },
+            s if s.starts_with('-') && s.len() > 1 => return Err(format!("unrecognized arguments: {s}")),
+            _ => pos.push(a.clone()),
+        }
+    }
+    match <[String; 2]>::try_from(pos) {
+        Ok([input, prefix]) => {
+            Ok(Parsed::Run(Args { input, prefix, method, sources, online, normalize }))
+        }
+        Err(p) if p.len() < 2 => Err("the following arguments are required: input, prefix".into()),
+        Err(p) => Err(format!("unrecognized arguments: {}", p[2..].join(" "))),
+    }
+}
+
+/// About 512 ms window, 75 % overlap (STFTConfig.for_sample_rate in Python).
+fn stft_config(fs: u32) -> Result<StftConfig, String> {
+    let nfft = 1usize << (0.512 * f64::from(fs)).log2().round_ties_even() as u32;
+    StftConfig::new(nfft, nfft / 4).map_err(|e| e.to_string())
+}
+
+fn read_wav(path: &str) -> Result<(Vec<f64>, usize, u32), String> {
+    use hound::SampleFormat::{Float, Int};
+    let mut r = hound::WavReader::open(path)
+        .map_err(|e| format!("cannot read {path}: {e} (only WAV files are supported)"))?;
+    let s = r.spec();
+    let samples: Result<Vec<f64>, hound::Error> = match (s.sample_format, s.bits_per_sample) {
+        (Float, 32) => r.samples::<f32>().map(|v| v.map(f64::from)).collect(),
+        (Int, bits @ (8 | 16 | 24 | 32)) => {
+            let scale = (1u64 << (bits - 1)) as f64;
+            r.samples::<i32>().map(|v| v.map(|v| f64::from(v) / scale)).collect()
+        }
+        (f, b) => return Err(format!("{path}: unsupported WAV format ({f:?}, {b} bits)")),
+    };
+    Ok((
+        samples.map_err(|e| format!("cannot read {path}: {e}"))?,
+        usize::from(s.channels),
+        s.sample_rate,
+    ))
+}
+
+fn write_wav(path: &str, y: &[f64], channels: usize, k: usize, fs: u32) -> Result<(), String> {
+    let spec = hound::WavSpec {
+        channels: 1,
+        sample_rate: fs,
+        bits_per_sample: 32,
+        sample_format: hound::SampleFormat::Float,
+    };
+    let mut w =
+        hound::WavWriter::create(path, spec).map_err(|e| format!("cannot write {path}: {e}"))?;
+    for frame in y.chunks_exact(channels) {
+        w.write_sample(frame[k] as f32).map_err(|e| format!("cannot write {path}: {e}"))?;
+    }
+    w.finalize().map_err(|e| format!("cannot write {path}: {e}"))
+}
+
+fn run(a: &Args) -> Result<(), String> {
+    let (x, channels, fs) = read_wav(&a.input)?;
+    if channels < 2 {
+        return Err(format!("input has {channels} channel; at least 2 are required"));
+    }
+    let n_src = a.sources.unwrap_or(channels);
+    if !(2..=channels).contains(&n_src) {
+        return Err(format!("--sources must be between 2 and {channels}"));
+    }
+    let method: Method = a.method.parse().map_err(|e: ivacore_core::Error| e.to_string())?;
+    let cfg = stft_config(fs)?;
+    let y = if a.online {
+        let frames = |s: f64| ((s * f64::from(fs) / cfg.hop as f64) as usize).max(1);
+        let mut s = OnlineSeparator::new(OnlineConfig {
+            method,
+            stft: cfg,
+            start_frames: frames(4.0),
+            update_frames: frames(2.0),
+            buffer_frames: frames(8.0),
+            mode: Mode::Causal,
+            startup: Startup::Delayed,
+            normalize: a.normalize,
+            channels,
+            sources: n_src,
+        });
+        let mut y = s.process(&x).map_err(|e| e.to_string())?;
+        y.extend(s.flush().map_err(|e| e.to_string())?);
+        y
+    } else {
+        let o =
+            EstimateOptions { method, n_iter: None, normalize: a.normalize, sources: Some(n_src) };
+        separate(&x, channels, cfg, o).map_err(|e| e.to_string())?
+    };
+    for k in 0..n_src {
+        write_wav(&format!("{}_{}.wav", a.prefix, k + 1), &y, n_src, k, fs)?;
+    }
+    Ok(())
+}
+
+fn main() -> ExitCode {
+    let argv: Vec<String> = std::env::args().skip(1).collect();
+    match parse(&argv) {
+        Ok(Parsed::Exit(text)) => {
+            println!("{text}");
+            ExitCode::SUCCESS
+        }
+        Ok(Parsed::Run(a)) => match run(&a) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(e) => {
+                eprintln!("ivacore: error: {e}");
+                ExitCode::from(2)
+            }
+        },
+        Err(e) => {
+            eprintln!("{USAGE}\nivacore: error: {e}");
+            ExitCode::from(2)
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn p(s: &str) -> Vec<String> {
+        s.split_whitespace().map(String::from).collect()
+    }
+
+    #[test]
+    fn parses_options_anywhere() {
+        let Ok(Parsed::Run(a)) = parse(&p("in.wav --method=auxiva out --online --sources 2"))
+        else {
+            panic!()
+        };
+        assert_eq!(
+            a,
+            Args {
+                input: "in.wav".into(),
+                prefix: "out".into(),
+                method: "auxiva".into(),
+                sources: Some(2),
+                online: true,
+                normalize: true
+            }
+        );
+    }
+
+    #[test]
+    fn rejects_bad_input() {
+        assert!(parse(&p("in.wav")).is_err());
+        assert!(parse(&p("a b c")).is_err());
+        assert!(parse(&p("a b --method nope")).is_err());
+        assert!(parse(&p("a b --sources x")).is_err());
+        assert!(parse(&p("a b --backend numpy")).is_err());
+    }
+
+    #[test]
+    fn stft_config_follows_the_sample_rate() {
+        assert_eq!(stft_config(16000).unwrap(), StftConfig { nfft: 8192, hop: 2048 });
+        assert_eq!(stft_config(8000).unwrap(), StftConfig { nfft: 4096, hop: 1024 });
+        assert_eq!(stft_config(48000).unwrap(), StftConfig { nfft: 32768, hop: 8192 });
+    }
+}

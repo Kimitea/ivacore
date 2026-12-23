@@ -1,0 +1,16 @@
+[package]
+name = "ivacore-cli"
+description = "ivacore command line tool: a single static binary, no Python needed"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "ivacore"
+path = "src/main.rs"
+
+[dependencies]
+ivacore-core = { path = "../ivacore-core" }
+hound = "3.5"

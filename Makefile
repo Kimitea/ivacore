@@ -2,7 +2,7 @@
 PYTHON ?= 3.12
 VENV_PY = .venv/bin/python
 
-.PHONY: help dev test lint dist deb clean
+.PHONY: help dev test lint dist deb cli clean
 
 help:
 	@echo "make dev    - .venv with the library (editable) and the test tools"
@@ -10,6 +10,7 @@ help:
 	@echo "make lint   - ruff, rustfmt, clippy and the Rust tests"
 	@echo "make dist   - manylinux wheels (x86_64, aarch64) and source distribution in dist/"
 	@echo "make deb    - Debian packages (amd64, arm64) in dist/"
+	@echo "make cli    - standalone static command (no Python): .tar.gz and .deb for x86_64 and aarch64 in dist/"
 	@echo "make clean  - remove build results"
 
 $(VENV_PY):
@@ -34,6 +35,9 @@ dist:
 deb:
 	tools/build_deb.sh amd64
 	tools/build_deb.sh arm64
+
+cli:
+	tools/build_cli.sh
 
 clean:
 	rm -rf dist build rust/target
