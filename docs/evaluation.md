@@ -1,11 +1,11 @@
-# Separation results
+# 📊 Separation results
 
 [Listening samples](samples/README.md)
 
 Measured 2026-12-20/21. All values are improvements over microphone 0 of the mixture, averaged over speakers.
 References are the reverberant source images at microphone 0.
 
-## Setup
+## 🧪 Setup
 - **1440 mixtures** of 12 s at 16 kHz: 12 rooms x 2/3/4 speakers (as many microphones) x no added noise / white
   sensor noise at SNR 20 dB, 20 random mixtures each.
 - Rooms: MIRD (measured; 1 m and 2 m; RT60 0.16, 0.36, 0.61 s), dEchorate (measured; about 0.16, 0.24, 0.6 s),
@@ -21,7 +21,7 @@ References are the reverberant source images at microphone 0.
 - Every method's outputs are scaled back to microphone 0 by the same least-squares projection back.
 - The number of speakers is given to every method.
 
-## SI-SDR improvement (dB), mean and 95% confidence interval
+## 📈 SI-SDR improvement (dB), mean and 95% confidence interval
 | speakers, noise | SS-Band-TVG* | SS-Band-TVG fast* | TVG→Band* | SS-TVG | TVG-ISS | ILRMA | AuxIVA 8192 | AuxIVA 4096 |
 |---|---|---|---|---|---|---|---|---|
 | 2, none | 16.6 [15.9, 17.4] | 15.6 [14.7, 16.5] | 15.6 [14.7, 16.5] | 14.2 [13.5, 14.8] | 11.4 [10.7, 12.1] | 11.5 [10.7, 12.3] | 7.8 [7.2, 8.5] | 7.0 [6.4, 7.7] |
@@ -33,11 +33,11 @@ References are the reverberant source images at microphone 0.
 
 ![distribution over mixtures](images/evaluation_distribution.png)
 
-## Proposed against existing methods
+## 🆚 Proposed against existing methods
 SI-SDR improvement of the proposed method minus that of the existing one (dB, paired, 95% interval) / share of
 mixtures where the proposed method is higher.
 
-### SS-Band-TVG (main)
+### ⭐ SS-Band-TVG (main)
 | speakers, noise | SS-TVG | TVG-ISS | ILRMA | AuxIVA 8192 | AuxIVA 4096 |
 |---|---|---|---|---|---|
 | 2, none | +2.4 [+2.1, +2.8] / 94% | +5.3 [+4.7, +5.9] / 96% | +5.1 [+4.3, +6.0] / 92% | +8.8 [+8.0, +9.6] / 98% | +9.6 [+8.9, +10.3] / 99% |
@@ -47,7 +47,7 @@ mixtures where the proposed method is higher.
 | 4, none | +2.5 [+2.3, +2.8] / 95% | +6.2 [+5.6, +6.8] / 99% | +10.6 [+9.8, +11.4] / 99% | +10.0 [+9.5, +10.5] / 100% | +9.1 [+8.6, +9.5] / 99% |
 | 4, 20 dB | +0.6 [+0.3, +0.8] / 55% | +1.5 [+1.2, +1.9] / 70% | +2.4 [+2.0, +2.8] / 80% | +2.9 [+2.5, +3.2] / 83% | +2.2 [+1.9, +2.6] / 79% |
 
-### TVG→Band (variant)
+### 🔀 TVG→Band (variant)
 | speakers, noise | SS-TVG | TVG-ISS | ILRMA | AuxIVA 8192 | AuxIVA 4096 |
 |---|---|---|---|---|---|
 | 2, none | +1.4 [+0.9, +1.9] / 84% | +4.2 [+3.8, +4.7] / 98% | +4.1 [+3.3, +4.9] / 89% | +7.8 [+7.0, +8.5] / 98% | +8.5 [+7.8, +9.3] / 96% |
@@ -61,7 +61,7 @@ Without added noise TVG→Band is above every existing method with 2 and 3 speak
 **With noise it is not above SS-TVG** (level with 3 speakers, 0.4-0.6 dB below with 2 and 4). It is above TVG-ISS
 everywhere, which is what the band stage adds; it does not have the help of subband splitting.
 
-### Between the two proposed methods (dB, paired)
+### ⚖️ Between the two proposed methods (dB, paired)
 | speakers, noise | SS-Band-TVG minus TVG→Band |
 |---|---|
 | 2, none | +1.0 [+0.6, +1.5] |
@@ -71,7 +71,7 @@ everywhere, which is what the band stage adds; it does not have the help of subb
 | 4, none | +2.4 [+2.0, +2.8] |
 | 4, 20 dB | +1.0 [+0.7, +1.4] |
 
-## dEchorate only (rooms never used in development), SI-SDR improvement (dB)
+## 🏠 dEchorate only (rooms never used in development), SI-SDR improvement (dB)
 | speakers, noise | SS-Band-TVG* | SS-Band-TVG fast* | TVG→Band* | SS-TVG | TVG-ISS | ILRMA | AuxIVA 8192 | AuxIVA 4096 |
 |---|---|---|---|---|---|---|---|---|
 | 2, none | 14.5 | 14.0 | 13.8 | 12.5 | 9.4 | 11.7 | 7.3 | 6.6 |
@@ -81,7 +81,7 @@ everywhere, which is what the band stage adds; it does not have the help of subb
 | 4, none | 13.9 | 12.3 | 11.8 | 11.2 | 7.1 | 5.1 | 4.0 | 4.9 |
 | 4, 20 dB | 3.9 | -0.4 | 2.3 | 3.2 | 1.4 | 1.1 | 0.5 | 1.1 |
 
-## SDR improvement (dB, BSS Eval, 512-tap)
+## 📉 SDR improvement (dB, BSS Eval, 512-tap)
 | speakers, noise | SS-Band-TVG* | SS-Band-TVG fast* | TVG→Band* | SS-TVG | TVG-ISS | ILRMA | AuxIVA 8192 | AuxIVA 4096 |
 |---|---|---|---|---|---|---|---|---|
 | 2, none | 17.1 | 16.2 | 16.2 | 14.7 | 12.0 | 12.3 | 8.7 | 8.0 |
@@ -91,7 +91,7 @@ everywhere, which is what the band stage adds; it does not have the help of subb
 | 4, none | 14.5 | 12.3 | 12.4 | 11.9 | 8.5 | 5.0 | 5.0 | 6.1 |
 | 4, 20 dB | 5.5 | 2.3 | 4.2 | 3.8 | 2.6 | 2.0 | 1.3 | 2.2 |
 
-## SIR improvement (dB)
+## 🎯 SIR improvement (dB)
 | speakers, noise | SS-Band-TVG* | SS-Band-TVG fast* | TVG→Band* | SS-TVG | TVG-ISS | ILRMA | AuxIVA 8192 | AuxIVA 4096 |
 |---|---|---|---|---|---|---|---|---|
 | 2, none | 26.5 | 25.1 | 25.1 | 23.4 | 19.8 | 19.9 | 15.2 | 13.8 |
@@ -101,7 +101,7 @@ everywhere, which is what the band stage adds; it does not have the help of subb
 | 4, none | 21.2 | 18.1 | 18.3 | 18.6 | 14.6 | 10.7 | 9.8 | 10.4 |
 | 4, 20 dB | 10.6 | 7.1 | 8.3 | 9.4 | 7.5 | 6.7 | 5.9 | 6.6 |
 
-## STOI improvement
+## 🗣️ STOI improvement
 | speakers, noise | SS-Band-TVG* | SS-Band-TVG fast* | TVG→Band* | SS-TVG | TVG-ISS | ILRMA | AuxIVA 8192 | AuxIVA 4096 |
 |---|---|---|---|---|---|---|---|---|
 | 2, none | 0.258 | 0.248 | 0.246 | 0.244 | 0.216 | 0.212 | 0.170 | 0.157 |
@@ -111,7 +111,7 @@ everywhere, which is what the band stage adds; it does not have the help of subb
 | 4, none | 0.378 | 0.324 | 0.325 | 0.341 | 0.259 | 0.188 | 0.151 | 0.171 |
 | 4, 20 dB | 0.121 | 0.025 | 0.080 | 0.100 | 0.055 | 0.040 | 0.014 | 0.043 |
 
-## By room, SI-SDR improvement (dB), all speaker counts and noise conditions
+## 🚪 By room, SI-SDR improvement (dB), all speaker counts and noise conditions
 | room, RT60 (s) | SS-Band-TVG* | SS-Band-TVG fast* | TVG→Band* | SS-TVG | TVG-ISS | ILRMA | AuxIVA 8192 | AuxIVA 4096 |
 |---|---|---|---|---|---|---|---|---|
 | dEchorate, 0.16 | 11.0 | 9.3 | 10.2 | 9.0 | 6.5 | 6.3 | 4.4 | 5.4 |
@@ -127,7 +127,7 @@ everywhere, which is what the band stage adds; it does not have the help of subb
 | simulated, 0.3 | 10.7 | 7.3 | 9.7 | 8.6 | 6.7 | 3.4 | 4.2 | 4.4 |
 | simulated, 0.5 | 7.6 | 4.6 | 6.1 | 6.4 | 4.3 | 2.3 | 2.3 | 2.1 |
 
-## Run time (median seconds for a 12 s mixture, one thread, aarch64)
+## ⏱️ Run time (median seconds for a 12 s mixture, one thread, aarch64)
 This library's methods run in its Rust core; AuxIVA and ILRMA are pyroomacoustics (NumPy), so the times compare
 implementations as well as algorithms.
 
@@ -137,7 +137,7 @@ implementations as well as algorithms.
 | 3 | 1.71 | 0.49 | 3.73 | 0.89 | 3.53 | 9.25 | 6.00 | 5.32 |
 | 4 | 2.92 | 0.82 | 6.45 | 1.50 | 6.10 | 13.84 | 9.27 | 7.88 |
 
-## Online processing
+## 🔴 Online processing
 216 mixtures of 30 s: 6 rooms x 2/3/4 speakers x two noise conditions x 6. Library methods only (first
 estimate after 4 s, update every 2 s, 8 s buffer). SI-SDR improvement (dB) over the whole 30 s:
 
@@ -173,7 +173,7 @@ with other load on the machine):
 | 3 | 2.8 | 3.0 | 2.4 | 3.6 | 4.2 | 4.3 | 9.9 |
 | 4 | 5.0 | 5.2 | 4.2 | 6.2 | 7.5 | 7.8 | 19.7 |
 
-## The projection back matters
+## 🔙 The projection back matters
 pyroomacoustics' own `projection_back` fits each output separately. Gain of the joint fit over it, for the same
 demixing matrices (SI-SDR, dB):
 
@@ -182,7 +182,7 @@ demixing matrices (SI-SDR, dB):
 | ILRMA | +1.3 | +0.1 | -1.0 |
 | AuxIVA | +0.2 | +0.1 | +0.0 |
 
-## What these results do not show
+## 🔍 What these results do not show
 - They hold for the conditions above. They are not a proof of superiority elsewhere.
 - **With noise and 3 or 4 speakers every method does poorly** (a few dB at most); the advantage there is small.
 - All speakers talk during the whole clip at similar levels; nobody moves; noise is white and uncorrelated.

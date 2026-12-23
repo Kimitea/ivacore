@@ -1,8 +1,8 @@
-# Band-wise refinement: the method and why it works
+# 🎛️ Band-wise refinement: the method and why it works
 
 [日本語](ja/method.md)
 
-## In one paragraph
+## 💡 In one paragraph
 IVA decides which output belongs to which speaker by letting **all frequency bins share one time-varying variance**.
 That shared variance is also its weakness: it says that a speaker is loud or quiet in all frequencies at once,
 which speech is not. The proposed stage starts from a solution in which the outputs are already assigned
@@ -10,7 +10,7 @@ consistently, then **splits the shared variance into bands, 16 → 64 → 256**,
 matrices at each step. **SS-Band-TVG** (default) obtains the starting solution by subband splitting;
 **TVG→Band** obtains it with plain IVA.
 
-## Model
+## 📐 Model
 STFT bin `f`, frame `t`; demixing `y_ft = W_f x_ft`. The bins are partitioned into bands `b` of `|b|` bins.
 Output `k` is modelled as zero-mean complex Gaussian with one variance per band and frame, `λ_kbt`.
 With the maximum-likelihood value `λ_kbt = r_kbt / |b|`, `r_kbt = Σ_(f∈b) |y_kft|²`, the negative
@@ -21,7 +21,7 @@ log-likelihood to minimise is, up to a constant,
 One band gives IVA with a time-varying Gaussian model (TVG). One bin per band gives frequency-wise ICA with a
 time-varying variance, which has the permutation problem. The number of bands moves between the two.
 
-## Update
+## 🔄 Update
 Because `log` is concave, `log r ≤ r / r₀ + log r₀ − 1`, so `J_B` is bounded by a quadratic in the demixing
 filters with weights `φ_kft = |b(f)| / r_kbt` (the previous estimate). Each bin then has the weighted covariance
 `V_kf = mean_t φ_kft x_ft x_ftᴴ`, and one iterative-source-steering (ISS) sweep lowers the bound without matrix
@@ -31,7 +31,7 @@ A (band, frame) value below a floor (silence) is left out of the average. When t
 longer guaranteed: on 60 scenes the value of `J_B` (logarithms clipped at the floor) rose in 46 of
 1080 iterations.
 
-## The stages
+## 🪜 The stages
 ![which bins share a variance at each step](images/method_grouping.png)
 
 Blue marks the bins that share one variance and are being updated.
@@ -49,7 +49,7 @@ With one group, a frame gets a single weight from its total energy, which the lo
 more bands the weight follows where the speaker's energy actually is, so frames that matter for one region are
 no longer judged by another region.
 
-## What happens to each frequency
+## 🎚️ What happens to each frequency
 One example: 3 speakers in a measured room (dEchorate, RT60 about 0.16 s), the median scene of its condition.
 The top panels show, for each bin (vertical) and step (horizontal), how much better the output is than the
 microphone signal. A bin not yet visited by SS still holds its initial (identity) filter.
@@ -74,7 +74,7 @@ overall. These per-bin values are not comparable with the SI-SDR values in [eval
 all 60 scenes and mostly **sharpens separation within bins**, most at low frequencies. Overall it removes only a
 small part of the wrong bins, and at high frequencies it can add some (TVG→Band, 4-8 kHz).
 
-## Why the order matters
+## ❓ Why the order matters
 - Starting the band models from the identity matrix fails (on development scenes: at most 9 dB, about 0 dB with
   16 or more bands): narrow bands cannot line up the speakers across frequency by themselves.
 - A global-variance solution removes most of that ambiguity, and each finer level only has to adjust it.
@@ -85,7 +85,7 @@ small part of the wrong bins, and at high frequencies it can add some (TVG→Ban
 - Limit: if the frequency regions of a speaker get louder and quieter independently, the SS stage can swap
   speakers between regions (seen on synthetic signals, not on our real speech).
 
-## Relation to earlier work
+## 📚 Relation to earlier work
 The parts are not new. We did not find the whole recipe, in a web search that was **not exhaustive**.
 
 | work | what it does | difference | read |

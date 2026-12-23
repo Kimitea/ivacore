@@ -1,4 +1,4 @@
-# ivacore
+# 🎧 ivacore
 
 [日本語](https://github.com/Kimitea/ivacore/blob/main/docs/ja/README.md)
 
@@ -7,24 +7,49 @@ recover the speech of up to M speakers without training data or knowledge of the
 
 - Batch and block-online processing
 - A Rust core and a NumPy reference implementation with the same methods and options
-- Optional [PyTorch](https://github.com/Kimitea/ivacore/blob/main/docs/usage.md#pytorch) version with batches, GPU tensors and gradients
+- Optional [PyTorch](https://github.com/Kimitea/ivacore/blob/main/docs/usage.md#-pytorch) version with batches, GPU tensors and gradients
 - A command line tool
 
 Not released yet: there is no package on PyPI.
 
-## Install
+## 📦 Install
+
+### Command line tool only (no Python, no Rust)
+A single static binary for Linux (x86_64 and aarch64) that separates a multichannel WAV file.
+Pick one of the following. The files are on the
+[Releases page](https://github.com/Kimitea/ivacore/releases).
+
+```sh
+# 1. install script: checks the SHA-256 sum, installs to ~/.local/bin/ivacore
+curl -fsSL https://github.com/Kimitea/ivacore/releases/latest/download/install.sh | sh
+
+# 2. tar.gz: unpack and run
+tar xzf ivacore-*-$(uname -m)-linux.tar.gz && ./ivacore-*/ivacore mix.wav
+
+# 3. Debian / Ubuntu package (no dependencies; use amd64 or arm64)
+sudo dpkg -i ivacore-cli_*_$(dpkg --print-architecture).deb
+```
+
+```sh
+ivacore mix.wav          # writes mix_1.wav, mix_2.wav, ...
+```
+The script takes `--version X.Y.Z` for a specific release and `--prefix DIR` for another
+location. While the repository is private, download the files with `gh release download`
+instead. Supported audio formats: [docs/usage.md](https://github.com/Kimitea/ivacore/blob/main/docs/usage.md#-audio-formats).
+
+### Python package (library and command)
 Building from source needs Python 3.10 or later and a [Rust toolchain](https://rustup.rs).
 
 ```sh
 git clone https://github.com/Kimitea/ivacore.git
 cd ivacore
-pip install ".[io]"      # io: reading and writing audio files, needed by the command line tool
+pip install ".[io]"      # io: reading and writing audio files, needed by the Python command
 ```
 
 `make help` lists the other ways to build it, including a Debian package
 ([docs/build.md](https://github.com/Kimitea/ivacore/blob/main/docs/build.md)).
 
-## Quick start
+## 🚀 Quick start
 ```python
 import ivacore
 
@@ -39,7 +64,7 @@ ivacore mix.wav                      # same, named after the input: mix_1.wav, m
 
 Online processing, PyTorch, the STFT-domain functions and all options: [docs/usage.md](https://github.com/Kimitea/ivacore/blob/main/docs/usage.md).
 
-## Methods
+## 🧠 Methods
 The element proposed here is a **band-wise refinement** stage, which lets the time-varying variance
 of each speaker differ between frequency bands ([how it works](https://github.com/Kimitea/ivacore/blob/main/docs/method.md)).
 
@@ -52,7 +77,7 @@ of each speaker differ between frequency bands ([how it works](https://github.co
 | `tvg-iss`, `laplace-iss` | ISS (existing) |
 | `auxiva` | AuxIVA with iterative projection (existing) |
 
-## Results
+## 📊 Results
 Mean SI-SDR improvement (dB; higher is better) over 1440 mixtures in measured and simulated rooms,
 with as many microphones as speakers. ILRMA and AuxIVA are from pyroomacoustics.
 
@@ -72,7 +97,7 @@ intervals, run times, online results and limits of the comparison are in
 
 **[Listening samples](https://github.com/Kimitea/ivacore/blob/main/docs/samples/README.md)**
 
-## Limitations
+## ⚠️ Limitations
 - No more sources than microphones. The number of sources is not estimated. No noise suppression, no
   moving sources.
 - With noise (SNR 20 dB) and 3 or 4 speakers, `ss-band-tvg-fast` was worse than `tvg-iss`; use the
@@ -85,12 +110,12 @@ intervals, run times, online results and limits of the comparison are in
   and quieter independently of each other. This was seen on synthetic signals, not on real speech.
 - Tested on Linux only, mainly on aarch64.
 
-## Related work
+## 📚 Related work
 Subband splitting follows Matsumoto & Yatabe,
 [arXiv:2409.09294](https://arxiv.org/abs/2409.09294). Band-wise variance models in IVA have prior
 work (for example Ikeshita et al., EUSIPCO 2017); no novelty is claimed. Details:
 [docs/method.md](https://github.com/Kimitea/ivacore/blob/main/docs/method.md).
 
-## License
+## 📄 License
 [Apache-2.0](https://github.com/Kimitea/ivacore/blob/main/LICENSE). The listening samples are CC BY 4.0, see
 [their credits](https://github.com/Kimitea/ivacore/blob/main/docs/samples/CREDITS.txt).

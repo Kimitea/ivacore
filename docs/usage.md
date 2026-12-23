@@ -1,6 +1,6 @@
-# Usage
+# 📖 Usage
 
-## Batch
+## 📥 Batch
 ```python
 import ivacore
 
@@ -19,12 +19,12 @@ Each output is the image of one source at microphone 0. `ivacore.METHODS` lists 
 
 `ivacore.set_backend(...)` or the environment variable `IVACORE_BACKEND` sets the default backend.
 
-## More microphones than sources
+## 🎤 More microphones than sources
 Give the number of sources (`n_src`, `--sources`). Each frequency bin is projected onto its `n_src`
 principal components, expressed in the coordinates of the first `n_src` microphones, and separated
 with the chosen method. `W` is then `(freqs, n_src, M)`. The number of sources is not estimated.
 
-## Online
+## 🔴 Online
 ```python
 separator = ivacore.OnlineSeparator(fs=16000, channels=2)
 out = [separator.process(chunk) for chunk in chunks]   # chunk: (samples, channels)
@@ -43,7 +43,7 @@ out.append(separator.flush())
 `process()`, so call it from a worker thread, not from an audio callback
 ([example](../examples/online_thread.py)).
 
-## Command line
+## 💻 Command line
 Needs `ivacore[io]` (soundfile).
 
 ```sh
@@ -52,7 +52,7 @@ ivacore INPUT [PREFIX] [--method NAME] [--sources N] [--online] [--no-normalize]
 It writes `PREFIX_1.wav` ... `PREFIX_N.wav` as 32-bit float in the current directory. Without `PREFIX` it
 is the input name without directory and extension: `ivacore rec/a.wav` writes `a_1.wav`, `a_2.wav`, ...
 
-### Audio formats
+### 🎼 Audio formats
 Input is **one multichannel file**. Several mono files cannot be passed; merge them first
 (e.g. `sox a.wav b.wav -M mix.wav`). Channels are the microphones, stored interleaved as in any
 WAV file (frame 0: ch0, ch1, ...; frame 1: ch0, ch1, ...), not as stacked planar blocks.
@@ -73,7 +73,7 @@ Any sampling rate is accepted. The STFT size is the power of two nearest to 0.51
 Output is mono 32-bit float WAV, one file per source, at the input sampling rate.
 Both commands give the same result on the same WAV file.
 
-## STFT domain
+## 🌊 STFT domain
 ```python
 X = ivacore.stft(x)                  # (freqs, M, frames)
 W = ivacore.estimate(X)              # (freqs, M, M)
@@ -84,7 +84,7 @@ y = ivacore.istft(Y, length=len(x))
 exists and stays bounded where `W` is singular. `per_output=True` fits each output on its own, as
 `pyroomacoustics.bss.projection_back` does; on 108 test scenes that lost 0.4-3.3 dB on average.
 
-## PyTorch
+## 🔥 PyTorch
 `pip install ".[io,torch]"`. The rest of the library does not need PyTorch.
 
 ```python
@@ -105,12 +105,12 @@ are not needed. Online processing is not included.
 - Padding items of different lengths to a common length may change their results slightly.
 - Tested on CPU only. The device follows the input; CUDA has not been run.
 
-## Silence and input level
+## 🔇 Silence and input level
 The input is scaled by its RMS, so the result does not depend on the level. Frames (or bands of a
 frame) without energy are left out of the averages, so digital silence does not make the filters
 diverge. The outputs are also rescaled after every iteration unless `normalize=False`.
 
-## Speed
+## 🏎️ Speed
 Seconds for one 12 s, 2-channel file on one aarch64 core, including the STFT:
 
 | method | Rust | NumPy |
