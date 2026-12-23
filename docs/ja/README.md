@@ -23,7 +23,6 @@ curl -fsSL https://github.com/Kimitea/ivacore/releases/latest/download/install.s
 ```sh
 ivacore mix.wav          # mix_1.wav, mix_2.wav, ... を出力
 ```
-リポジトリが非公開のあいだは、上の `curl` は使えないので、`gh release download` でファイルを取得してください。
 扱える音声形式は [usage.md](../usage.md#-audio-formats)（英語）にあります。
 
 ### Python パッケージ（ライブラリとコマンド）

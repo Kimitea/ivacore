@@ -31,8 +31,7 @@ To uninstall, delete `~/.local/bin/ivacore`.
 ```sh
 ivacore mix.wav          # writes mix_1.wav, mix_2.wav, ...
 ```
-While the repository is private, the `curl` command does not work; download the files with
-`gh release download` instead. Supported audio formats:
+Supported audio formats:
 [docs/usage.md](https://github.com/Kimitea/ivacore/blob/main/docs/usage.md#-audio-formats).
 
 ### Python package (library and command)
