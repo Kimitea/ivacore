@@ -57,6 +57,22 @@ def test_same_stage_functions_and_arguments():
             assert [p.lower() for p in got] == [p.lower() for p in ref], name
 
 
+def vs_float64(name, *args, **kw):
+    """Errors of the Rust and the float32 NumPy sweep against the NumPy code run in complex128.
+
+    Both float32 paths round differently (and NumPy's own summation order changes between
+    versions), so they are not compared with each other: each is compared with the same
+    higher-precision result, as a fraction of its largest element. Measured on this input:
+    Rust 1e-7 to 3e-7; NumPy 1e-7 to 6e-7 without normalisation and up to 5e-5 with it, with
+    NumPy 2.2 and 2.5 alike.
+    """
+    to64 = lambda v: v.astype(np.complex128) if isinstance(v, np.ndarray) and np.iscomplexobj(v) else v
+    ref = getattr(NUMPY_STAGES, name)(*map(to64, args), **kw)
+    scale = np.abs(ref).max()
+    rust, numpy32 = both(name, *args, **kw)
+    return np.abs(rust - ref).max() / scale, np.abs(numpy32 - ref).max() / scale
+
+
 @pytest.mark.parametrize("normalized", [True, False])
 @pytest.mark.parametrize("skip_silent", [True, False])
 def test_sweeps(X, normalized, skip_silent):
@@ -64,12 +80,13 @@ def test_sweeps(X, normalized, skip_silent):
     Xs[:, :, 10:40] = 0
     W = NUMPY_STAGES.identity(X.shape[0])
     edges, widths = make_bands(X.shape[0], 16)
-    for model in ("tvg", "laplace"):
-        a, b = both("sweep", W, Xs, model, skip_silent=skip_silent, normalized=normalized)
-        np.testing.assert_allclose(a, b, rtol=1e-3, atol=1e-5)
-    a, b = both("sweep_band", W, Xs, edges, widths, skip_silent=skip_silent,
-                normalized=normalized)
-    np.testing.assert_allclose(a, b, rtol=1e-3, atol=1e-5)
+    kw = {"skip_silent": skip_silent, "normalized": normalized}
+    calls = [("sweep", (W, Xs, model)) for model in ("tvg", "laplace")]
+    calls.append(("sweep_band", (W, Xs, edges, widths)))
+    for name, args in calls:
+        rust, numpy32 = vs_float64(name, *args, **kw)
+        assert rust < 1e-5, (name, args[2], rust)
+        assert numpy32 < 2e-4, (name, args[2], numpy32)
 
 
 @pytest.mark.parametrize("normalized", [True, False])
