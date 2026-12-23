@@ -51,6 +51,27 @@ ivacore INPUT PREFIX [--method NAME] [--sources N] [--online] [--no-normalize] [
 ```
 It writes `PREFIX_1.wav` ... `PREFIX_N.wav` as 32-bit float.
 
+### Audio formats
+Input is **one multichannel file**. Several mono files cannot be passed; merge them first
+(e.g. `sox a.wav b.wav -M mix.wav`). Channels are the microphones, stored interleaved as in any
+WAV file (frame 0: ch0, ch1, ...; frame 1: ch0, ch1, ...), not as stacked planar blocks.
+There must be at least 2 channels, with no fixed upper limit, and one sampling rate for all.
+`--sources` is 2 to the number of channels (default: all channels).
+
+| | `ivacore` standalone binary | `ivacore` Python command |
+|---|---|---|
+| Container | WAV (RIFF) only | anything libsndfile reads (WAV, FLAC, OGG, AIFF, ...) |
+| Integer PCM | 8, 16, 24, 32-bit | as libsndfile |
+| Floating point | 32-bit | 32-bit and 64-bit |
+| Not accepted | 64-bit float, A-law/mu-law, ADPCM, FLAC, OGG, MP3 | what libsndfile cannot read |
+| Backend | always Rust | `--backend` |
+
+Integer samples are scaled to [-1, 1) by 2^(bits-1); float samples are used as they are.
+Any sampling rate is accepted. The STFT size is the power of two nearest to 0.512 s
+(8192 at 16 kHz, hop = size / 4); only 16 kHz has been evaluated.
+Output is mono 32-bit float WAV, one file per source, at the input sampling rate.
+Both commands give the same result on the same WAV file.
+
 ## STFT domain
 ```python
 X = ivacore.stft(x)                  # (freqs, M, frames)
