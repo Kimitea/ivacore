@@ -31,3 +31,19 @@ def test_same_output_as_python(tmp_path, args):
         assert fa == fb and a.shape == b.shape
         np.testing.assert_allclose(a, b, atol=1e-6 * np.abs(b).max())
     assert not (tmp_path / f"rs_{n + 1}.wav").exists()
+
+
+def test_default_prefix_is_input_name_in_cwd(tmp_path, monkeypatch):
+    mix, _ = synth.mixture(1, seconds=5.0)
+    (tmp_path / "rec").mkdir()
+    (tmp_path / "rs").mkdir()
+    (tmp_path / "py").mkdir()
+    sf.write(tmp_path / "rec/a.b.wav", mix, 16000, subtype="FLOAT")
+    monkeypatch.chdir(tmp_path / "rs")
+    subprocess.run([BIN, tmp_path / "rec/a.b.wav", "--method", "auxiva"], check=True)
+    monkeypatch.chdir(tmp_path / "py")
+    main([str(tmp_path / "rec/a.b.wav"), "--method", "auxiva"])
+    for k in (1, 2):
+        a, _ = sf.read(tmp_path / f"rs/a.b_{k}.wav")
+        b, _ = sf.read(tmp_path / f"py/a.b_{k}.wav")
+        np.testing.assert_allclose(a, b, atol=1e-6 * np.abs(b).max())

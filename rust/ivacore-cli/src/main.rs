@@ -1,4 +1,4 @@
-//! `ivacore input.wav output_prefix [--method ...] [--online]`: the command line tool as one static
+//! `ivacore input.wav [output_prefix] [--method ...] [--online]`: the command line tool as one static
 //! binary. Same options and output as the Python command (`ivacore.cli`); WAV files only.
 use std::process::ExitCode;
 
@@ -17,13 +17,14 @@ const METHODS: [&str; 7] =
 const USAGE: &str =
     "usage: ivacore [-h] [--version] [--method METHOD] [--sources SOURCES] [--online]
                [--no-normalize] [--backend {auto,rust}]
-               input prefix";
+               input [prefix]";
 
 const HELP: &str = "Separate an M-channel recording into M sources, or fewer (--sources).
 
 positional arguments:
   input                 WAV file (16/24/32-bit integer or 32-bit float PCM), at least 2 channels
-  prefix                writes PREFIX_1.wav ... PREFIX_N.wav (one per source, 32-bit float)
+  prefix                writes PREFIX_1.wav ... PREFIX_N.wav (one per source, 32-bit float) in the
+                        current directory; default: the input file name without its extension
 
 options:
   -h, --help            show this help message and exit
@@ -98,13 +99,22 @@ fn parse(argv: &[String]) -> Result<Parsed, String> {
             _ => pos.push(a.clone()),
         }
     }
-    match <[String; 2]>::try_from(pos) {
-        Ok([input, prefix]) => {
+    match pos.len() {
+        1 | 2 => {
+            let input = pos[0].clone();
+            let prefix = pos.get(1).cloned().unwrap_or_else(|| default_prefix(&input));
             Ok(Parsed::Run(Args { input, prefix, method, sources, online, normalize }))
         }
-        Err(p) if p.len() < 2 => Err("the following arguments are required: input, prefix".into()),
-        Err(p) => Err(format!("unrecognized arguments: {}", p[2..].join(" "))),
+        0 => Err("the following arguments are required: input".into()),
+        _ => Err(format!("unrecognized arguments: {}", pos[2..].join(" "))),
     }
+}
+
+/// Input file name without its directory and extension (`dir/a.wav` -> `a`).
+fn default_prefix(input: &str) -> String {
+    std::path::Path::new(input)
+        .file_stem()
+        .map_or_else(|| "out".into(), |s| s.to_string_lossy().into_owned())
 }
 
 /// About 512 ms window, 75 % overlap (STFTConfig.for_sample_rate in Python).
@@ -236,8 +246,14 @@ mod tests {
     }
 
     #[test]
+    fn default_prefix_is_input_stem() {
+        let Ok(Parsed::Run(a)) = parse(&p("some/dir/mix.v2.wav")) else { panic!() };
+        assert_eq!(a.prefix, "mix.v2");
+    }
+
+    #[test]
     fn rejects_bad_input() {
-        assert!(parse(&p("in.wav")).is_err());
+        assert!(parse(&p("")).is_err());
         assert!(parse(&p("a b c")).is_err());
         assert!(parse(&p("a b --method nope")).is_err());
         assert!(parse(&p("a b --sources x")).is_err());

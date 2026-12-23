@@ -34,6 +34,7 @@ y = ivacore.separate(x, fs, n_src=2) # more microphones than speakers -> y: (sam
 
 ```sh
 ivacore mix.wav out                  # writes out_1.wav, out_2.wav, ...
+ivacore mix.wav                      # same, named after the input: mix_1.wav, mix_2.wav, ...
 ```
 
 Online processing, PyTorch, the STFT-domain functions and all options: [docs/usage.md](https://github.com/Kimitea/ivacore/blob/main/docs/usage.md).

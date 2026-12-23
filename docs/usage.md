@@ -47,9 +47,10 @@ out.append(separator.flush())
 Needs `ivacore[io]` (soundfile).
 
 ```sh
-ivacore INPUT PREFIX [--method NAME] [--sources N] [--online] [--no-normalize] [--backend NAME]
+ivacore INPUT [PREFIX] [--method NAME] [--sources N] [--online] [--no-normalize] [--backend NAME]
 ```
-It writes `PREFIX_1.wav` ... `PREFIX_N.wav` as 32-bit float.
+It writes `PREFIX_1.wav` ... `PREFIX_N.wav` as 32-bit float in the current directory. Without `PREFIX` it
+is the input name without directory and extension: `ivacore rec/a.wav` writes `a_1.wav`, `a_2.wav`, ...
 
 ### Audio formats
 Input is **one multichannel file**. Several mono files cannot be passed; merge them first
