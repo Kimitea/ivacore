@@ -1,12 +1,28 @@
 """ivacore input.wav [output_prefix] [--method ...] [--online]"""
 import argparse
+import sys
 from pathlib import Path
 
 import numpy as np
 
 from . import __version__
+from .noise import estimate_noise
 from .online import OnlineSeparator
 from .separate import METHODS, separate
+from .stft import STFTConfig, stft
+
+
+def noise_line(x, fs, backend="auto"):
+    """The line --noise-info prints (the Rust command prints the same text)."""
+    cfg = STFTConfig.for_sample_rate(fs)
+    try:
+        e = estimate_noise(stft(x, cfg, backend), backend)
+    except ValueError:
+        return "noise: recording too short for an estimate"
+    line = f"noise: estimated SNR {e.snr_db:.1f} dB"
+    if e.tone_bins:
+        line += f", steady tones in {e.tone_bins} bins ({100 * e.tone_fraction:.1f}% of the power)"
+    return line
 
 
 def main(argv=None):
@@ -21,6 +37,12 @@ def main(argv=None):
     p.add_argument("--online", action="store_true", help="block-online processing")
     p.add_argument("--no-normalize", dest="normalize", action="store_false",
                    help="do not rescale the outputs after every iteration")
+    p.add_argument("--noise-outputs", type=int, default=0, metavar="N",
+                   help="estimate N more outputs than sources and drop the N that look least like "
+                        "speech (for strong point noise; needs sources + N <= channels; not with "
+                        "--online)")
+    p.add_argument("--noise-info", action="store_true",
+                   help="print the estimated SNR of the recording to stderr (changes no output)")
     p.add_argument("--backend", choices=("auto", "numpy", "rust"), default="auto")
     args = p.parse_args(argv)
     prefix = args.prefix if args.prefix is not None else Path(args.input).stem
@@ -34,13 +56,18 @@ def main(argv=None):
     n_src = x.shape[1] if args.sources is None else args.sources
     if not 2 <= n_src <= x.shape[1]:
         p.error(f"--sources must be between 2 and {x.shape[1]}")
+    if args.noise_outputs < 0 or (args.noise_outputs and (args.online or n_src + args.noise_outputs > x.shape[1])):
+        p.error("--noise-outputs does not work with --online" if args.online else
+                f"--noise-outputs must be between 0 and {x.shape[1] - n_src}")
+    if args.noise_info:
+        print(noise_line(x, fs, args.backend), file=sys.stderr)
     if args.online:
         s = OnlineSeparator(fs=fs, method=args.method, normalize=args.normalize,
                             backend=args.backend, channels=x.shape[1], n_src=n_src)
         y = np.concatenate([s.process(x), s.flush()])
     else:
         y = separate(x, fs, args.method, normalize=args.normalize, backend=args.backend,
-                     n_src=n_src)
+                     n_src=n_src, n_noise=args.noise_outputs)
     for k in range(n_src):
         sf.write(f"{prefix}_{k + 1}.wav", y[:, k], fs, subtype="FLOAT")
 

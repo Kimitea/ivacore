@@ -5,7 +5,7 @@ use crate::{Dims, C64};
 
 /// Eigenvectors (columns of the returned n x n matrix) and eigenvalues of a Hermitian matrix,
 /// by cyclic Jacobi rotations.
-fn eigen(a: &mut [C64], n: usize) -> (Vec<C64>, Vec<f64>) {
+pub(crate) fn eigen(a: &mut [C64], n: usize) -> (Vec<C64>, Vec<f64>) {
     let mut v = vec![C64::new(0.0, 0.0); n * n];
     (0..n).for_each(|i| v[i * n + i] = C64::new(1.0, 0.0));
     let total: f64 = a.iter().map(|x| x.norm_sqr()).sum();

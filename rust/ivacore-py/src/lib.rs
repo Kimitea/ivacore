@@ -213,6 +213,37 @@ fn estimate<'py>(
 }
 
 #[pyfunction]
+fn estimate_noise<'py>(
+    py: Python<'py>,
+    x: PyReadonlyArray3<'py, C64>,
+) -> PyResult<(Bound<'py, PyArray1<f64>>, f64, usize, f64)> {
+    let d = dims(&x);
+    let x = flat(&x);
+    let e = py.detach(|| core::estimate_noise(&x, d)).map_err(err)?;
+    Ok((PyArray1::from_vec(py, e.sigma2), e.snr_db, e.tone_bins, e.tone_fraction))
+}
+
+#[pyfunction]
+fn select_outputs<'py>(
+    py: Python<'py>,
+    w: PyReadonlyArray3<'py, C32>,
+    x: PyReadonlyArray3<'py, C64>,
+    keep: usize,
+) -> PyResult<Filters<'py>> {
+    let d = dims(&x);
+    let n = w.shape()[1];
+    if d.is_empty() || w.shape() != [d.freqs, n, d.channels] {
+        return Err(PyValueError::new_err("W and X shapes do not match"));
+    }
+    if keep < 1 || keep > n {
+        return Err(PyValueError::new_err("keep must be between 1 and the number of outputs"));
+    }
+    let (w, x) = (flat(&w), flat(&x));
+    let out = py.detach(|| core::select_outputs(&w, &x, d, keep));
+    array3(py, out, [d.freqs, keep, d.channels])
+}
+
+#[pyfunction]
 #[pyo3(signature = (w, x, per_output=false))]
 fn project_back<'py>(
     py: Python<'py>,
@@ -357,6 +388,8 @@ fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
         band_refine,
         auxiva_ip,
         estimate,
+        estimate_noise,
+        select_outputs,
         project_back,
         stft,
         istft

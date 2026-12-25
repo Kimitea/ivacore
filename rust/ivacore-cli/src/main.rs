@@ -3,7 +3,8 @@
 use std::process::ExitCode;
 
 use ivacore_core::{
-    separate, EstimateOptions, Method, Mode, OnlineConfig, OnlineSeparator, Startup, StftConfig,
+    estimate_noise, separate_dropping, EstimateOptions, Method, Mode, OnlineConfig,
+    OnlineSeparator, Startup, Stft, StftConfig,
 };
 
 const VERSION: &str = match option_env!("IVACORE_VERSION") {
@@ -16,7 +17,7 @@ const METHODS: [&str; 7] =
 
 const USAGE: &str =
     "usage: ivacore [-h] [--version] [--method METHOD] [--sources SOURCES] [--online]
-               [--no-normalize] [--backend {auto,rust}]
+               [--no-normalize] [--noise-outputs N] [--noise-info] [--backend {auto,rust}]
                input [prefix]";
 
 const HELP: &str = "Separate an M-channel recording into M sources, or fewer (--sources).
@@ -34,6 +35,10 @@ options:
   --sources SOURCES     number of sources (default: one per channel)
   --online              block-online processing
   --no-normalize        do not rescale the outputs after every iteration
+  --noise-outputs N     estimate N more outputs than sources and drop the N that look least like
+                        speech (for strong point noise; needs sources + N <= channels; not with
+                        --online)
+  --noise-info          print the estimated SNR of the recording to stderr (changes no output)
   --backend {auto,rust} accepted for compatibility with the Python command; this binary always
                         uses the Rust implementation";
 
@@ -45,6 +50,8 @@ struct Args {
     sources: Option<usize>,
     online: bool,
     normalize: bool,
+    noise_outputs: usize,
+    noise_info: bool,
 }
 
 enum Parsed {
@@ -56,6 +63,7 @@ enum Parsed {
 fn parse(argv: &[String]) -> Result<Parsed, String> {
     let mut method = "ss-band-tvg".to_string();
     let (mut sources, mut online, mut normalize) = (None, false, true);
+    let (mut noise_outputs, mut noise_info) = (0usize, false);
     let mut pos: Vec<String> = Vec::new();
     let mut it = argv.iter();
     while let Some(a) = it.next() {
@@ -90,6 +98,13 @@ fn parse(argv: &[String]) -> Result<Parsed, String> {
             }
             "--online" => online = true,
             "--no-normalize" => normalize = false,
+            "--noise-info" => noise_info = true,
+            "--noise-outputs" => {
+                let v = value("--noise-outputs")?;
+                noise_outputs = v.parse::<usize>().map_err(|_| {
+                    format!("argument --noise-outputs: invalid int value: '{v}'")
+                })?;
+            }
             "--backend" => match value("--backend")?.as_str() {
                 "auto" | "rust" => {}
                 "numpy" => return Err("--backend numpy needs the Python command; this binary only has the Rust implementation".into()),
@@ -103,7 +118,16 @@ fn parse(argv: &[String]) -> Result<Parsed, String> {
         1 | 2 => {
             let input = pos[0].clone();
             let prefix = pos.get(1).cloned().unwrap_or_else(|| default_prefix(&input));
-            Ok(Parsed::Run(Args { input, prefix, method, sources, online, normalize }))
+            Ok(Parsed::Run(Args {
+                input,
+                prefix,
+                method,
+                sources,
+                online,
+                normalize,
+                noise_outputs,
+                noise_info,
+            }))
         }
         0 => Err("the following arguments are required: input".into()),
         _ => Err(format!("unrecognized arguments: {}", pos[2..].join(" "))),
@@ -158,6 +182,18 @@ fn write_wav(path: &str, y: &[f64], channels: usize, k: usize, fs: u32) -> Resul
     w.finalize().map_err(|e| format!("cannot write {path}: {e}"))
 }
 
+/// The line `--noise-info` prints (the same text as the Python command).
+fn noise_line(snr_db: f64, tone_bins: usize, tone_fraction: f64) -> String {
+    let mut line = format!("noise: estimated SNR {snr_db:.1} dB");
+    if tone_bins > 0 {
+        line += &format!(
+            ", steady tones in {tone_bins} bins ({:.1}% of the power)",
+            100.0 * tone_fraction
+        );
+    }
+    line
+}
+
 fn run(a: &Args) -> Result<(), String> {
     let (x, channels, fs) = read_wav(&a.input)?;
     if channels < 2 {
@@ -169,6 +205,23 @@ fn run(a: &Args) -> Result<(), String> {
     }
     let method: Method = a.method.parse().map_err(|e: ivacore_core::Error| e.to_string())?;
     let cfg = stft_config(fs)?;
+    if a.noise_outputs > 0 && (a.online || n_src + a.noise_outputs > channels) {
+        return Err(if a.online {
+            "--noise-outputs does not work with --online".to_string()
+        } else {
+            format!("--noise-outputs must be between 0 and {}", channels - n_src)
+        });
+    }
+    if a.noise_info {
+        let (spec, d) = Stft::new(cfg).forward(&x, channels);
+        eprintln!(
+            "{}",
+            match estimate_noise(&spec, d) {
+                Ok(e) => noise_line(e.snr_db, e.tone_bins, e.tone_fraction),
+                Err(_) => "noise: recording too short for an estimate".to_string(),
+            }
+        );
+    }
     let y = if a.online {
         let frames = |s: f64| ((s * f64::from(fs) / cfg.hop as f64) as usize).max(1);
         let mut s = OnlineSeparator::new(OnlineConfig {
@@ -189,7 +242,7 @@ fn run(a: &Args) -> Result<(), String> {
     } else {
         let o =
             EstimateOptions { method, n_iter: None, normalize: a.normalize, sources: Some(n_src) };
-        separate(&x, channels, cfg, o).map_err(|e| e.to_string())?
+        separate_dropping(&x, channels, cfg, o, a.noise_outputs).map_err(|e| e.to_string())?
     };
     for k in 0..n_src {
         write_wav(&format!("{}_{}.wav", a.prefix, k + 1), &y, n_src, k, fs)?;
@@ -240,7 +293,9 @@ mod tests {
                 method: "auxiva".into(),
                 sources: Some(2),
                 online: true,
-                normalize: true
+                normalize: true,
+                noise_outputs: 0,
+                noise_info: false
             }
         );
     }

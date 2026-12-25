@@ -12,8 +12,10 @@ from ivacore import (
     STFTConfig,
     _backend,
     estimate,
+    estimate_noise,
     istft,
     project_back,
+    select_outputs,
     separate,
     stft,
 )
@@ -173,4 +175,29 @@ def test_overdetermined(method, K, M):
     mix = mix + np.random.default_rng(1).standard_normal(mix.shape) * mix.std() * 0.1
     a, b = (separate(mix, 16000, method, config=STFTConfig(1024, 256), n_src=K, backend=k)
             for k in ("numpy", "rust"))
+    assert np.linalg.norm(a - b) <= 2e-2 * np.linalg.norm(a)
+
+
+@pytest.mark.parametrize("K,M,seconds", [(2, 2, 8.0), (3, 3, 8.0), (2, 4, 8.0), (2, 8, 20.0)])
+def test_estimate_noise(K, M, seconds):
+    mix = synth.mixture(0, seconds=seconds, n_src=K, n_mics=M)[0]
+    mix = mix + np.random.default_rng(1).standard_normal(mix.shape) * mix.std() * 0.1
+    t = np.arange(len(mix)) / 16000
+    mix = mix + 0.1 * mix.std() * np.cos(2 * np.pi * 100 * t + np.arange(M)[:, None])[:, :len(mix)].T
+    X = stft(mix, CFG, "numpy")
+    a, b = (estimate_noise(X, k) for k in ("rust", "numpy"))
+    np.testing.assert_allclose(a.sigma2, b.sigma2, rtol=1e-8)
+    assert abs(a.snr_db - b.snr_db) < 1e-7
+    assert (a.tone_bins, a.tone_fraction) == pytest.approx((b.tone_bins, b.tone_fraction), rel=1e-9)
+    Y = estimate(X, n_src=K, backend="numpy") if M == K else estimate(X, n_src=K, n_noise=1, backend="numpy")
+    kept = [select_outputs(Y, X, K, k) for k in ("rust", "numpy")]
+    assert np.array_equal(*kept)
+
+
+@pytest.mark.parametrize("method", ["ss-band-tvg", "ss-tvg"])
+def test_n_noise(method):
+    mix = synth.mixture(0, seconds=5.0, n_src=3, n_mics=5)[0]
+    mix = mix + np.random.default_rng(1).standard_normal(mix.shape) * mix.std() * 0.1
+    a, b = (separate(mix, 16000, method, config=STFTConfig(1024, 256), n_src=2, n_noise=1,
+                     backend=k) for k in ("numpy", "rust"))
     assert np.linalg.norm(a - b) <= 2e-2 * np.linalg.norm(a)

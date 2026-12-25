@@ -5,6 +5,7 @@ from . import _backend
 from .auxiva_ip import auxiva_ip
 from .band import band_refine
 from .iss import identity, sweep
+from .noise import select_outputs
 from .stft import STFTConfig, istft, stft
 from .subband import subband_split
 
@@ -77,7 +78,7 @@ def subspace(X, n_src):
 
 
 def estimate(X, method="ss-band-tvg", W0=None, n_iter=None, normalize=True, backend=None,
-             n_src=None):
+             n_src=None, n_noise=0):
     """Estimate the demixing matrices of an STFT X (freqs, M, frames) -> W (freqs, M, M).
 
     M >= 2 microphones are separated into M sources, or into n_src < M sources: each bin is then
@@ -87,6 +88,11 @@ def estimate(X, method="ss-band-tvg", W0=None, n_iter=None, normalize=True, back
     normalize rescales the outputs to unit power after every iteration (numerical safety only;
     it does not change the separation).
     The scale of W is arbitrary; use project_back to obtain source images.
+
+    n_noise=1 is for a strong noise source (a fan, a speaker playing music) and needs
+    n_src + n_noise <= M: n_src + n_noise outputs are estimated and the n_noise that look least like
+    speech (a steady power over time, see select_outputs) are dropped. n_noise=0 changes nothing;
+    more than one is less reliable.
     """
     check_method(method)
     X = np.asarray(X)
@@ -100,6 +106,13 @@ def estimate(X, method="ss-band-tvg", W0=None, n_iter=None, normalize=True, back
         raise ValueError("W0 must have shape (freqs, sources, channels)")
     if not np.all(np.isfinite(X)):
         raise ValueError("X contains NaN or infinity")
+    if n_noise:
+        if n_noise < 0 or K + n_noise > M:
+            raise ValueError("n_noise must be between 0 and channels - n_src")
+        if W0 is not None:
+            raise ValueError("W0 cannot be combined with n_noise")
+        W = estimate(X, method, None, n_iter, normalize, backend, K + n_noise)
+        return select_outputs(W, X, K, backend)
     if _backend.resolve(backend) == "rust":
         W0 = None if W0 is None else np.asarray(W0, dtype=np.complex64)
         return _backend.core.estimate(X.astype(np.complex128, copy=False), method, W0, n_iter,
@@ -163,15 +176,16 @@ def project_back(W, X, backend=None, per_output=False):
 
 
 def separate(x, fs=16000, method="ss-band-tvg", config=None, n_iter=None, normalize=True,
-             backend=None, n_src=None):
+             backend=None, n_src=None, n_noise=0):
     """x: (samples, M) waveform -> (samples, n_src) separated source images at microphone 0.
 
-    n_src defaults to M, the number of microphones."""
+    n_src defaults to M, the number of microphones. n_noise: see estimate."""
     x = np.asarray(x, dtype=float)
     if x.ndim != 2 or x.shape[1] < 2 or len(x) == 0:
         raise ValueError("x must have shape (samples, channels) with at least 2 channels")
     cfg = config or STFTConfig.for_sample_rate(fs)
     backend = _backend.resolve(backend)
     X = stft(x, cfg, backend)
-    W = estimate(X, method, n_iter=n_iter, normalize=normalize, backend=backend, n_src=n_src)
+    W = estimate(X, method, n_iter=n_iter, normalize=normalize, backend=backend, n_src=n_src,
+                 n_noise=n_noise)
     return istft(project_back(W, X, backend), cfg, length=len(x), backend=backend)
