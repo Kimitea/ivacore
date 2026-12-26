@@ -78,7 +78,7 @@ def subspace(X, n_src):
 
 
 def estimate(X, method="ss-band-tvg", W0=None, n_iter=None, normalize=True, backend=None,
-             n_src=None, n_noise=0):
+             n_src=None, n_noise=0, drop_weak=False):
     """Estimate the demixing matrices of an STFT X (freqs, M, frames) -> W (freqs, M, M).
 
     M >= 2 microphones are separated into M sources, or into n_src < M sources: each bin is then
@@ -93,12 +93,23 @@ def estimate(X, method="ss-band-tvg", W0=None, n_iter=None, normalize=True, back
     n_src + n_noise <= M: n_src + n_noise outputs are estimated and the n_noise that look least like
     speech (a steady power over time, see select_outputs) are dropped. n_noise=0 changes nothing;
     more than one is less reliable.
+
+    drop_weak=True does not need n_src: min(M, 6) outputs are estimated and the ones that are
+    weak, copies of a stronger one or steady noise are dropped (see count.source_outputs), so W has
+    between 1 and min(M, 6) rows. Without n_src the number of rows then depends on the recording.
+    drop_weak=False changes nothing.
     """
     check_method(method)
     X = np.asarray(X)
     if X.ndim != 3 or X.shape[1] < 2 or X.shape[0] < 1 or X.shape[2] < 1:
         raise ValueError("X must have shape (freqs, channels, frames) with at least 2 channels")
     M = X.shape[1]
+    if drop_weak:
+        if n_noise or W0 is not None:
+            raise ValueError("drop_weak cannot be combined with n_noise or W0")
+        from .count import MAX_OUTPUTS, drop_weak_outputs
+        W = estimate(X, method, None, n_iter, normalize, backend, min(M, MAX_OUTPUTS) if n_src is None else n_src)
+        return drop_weak_outputs(W, X, backend=backend)
     K = M if n_src is None else n_src
     if not 2 <= K <= M:
         raise ValueError("n_src must be between 2 and the number of channels")
@@ -176,10 +187,11 @@ def project_back(W, X, backend=None, per_output=False):
 
 
 def separate(x, fs=16000, method="ss-band-tvg", config=None, n_iter=None, normalize=True,
-             backend=None, n_src=None, n_noise=0):
+             backend=None, n_src=None, n_noise=0, drop_weak=False):
     """x: (samples, M) waveform -> (samples, n_src) separated source images at microphone 0.
 
-    n_src defaults to M, the number of microphones. n_noise: see estimate."""
+    n_src defaults to M, the number of microphones. n_noise, drop_weak: see estimate
+    (with drop_weak the number of columns is what is left)."""
     x = np.asarray(x, dtype=float)
     if x.ndim != 2 or x.shape[1] < 2 or len(x) == 0:
         raise ValueError("x must have shape (samples, channels) with at least 2 channels")
@@ -187,5 +199,5 @@ def separate(x, fs=16000, method="ss-band-tvg", config=None, n_iter=None, normal
     backend = _backend.resolve(backend)
     X = stft(x, cfg, backend)
     W = estimate(X, method, n_iter=n_iter, normalize=normalize, backend=backend, n_src=n_src,
-                 n_noise=n_noise)
+                 n_noise=n_noise, drop_weak=drop_weak)
     return istft(project_back(W, X, backend), cfg, length=len(x), backend=backend)

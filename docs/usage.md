@@ -25,6 +25,24 @@ Give the number of sources (`n_src`, `--sources`). Each frequency bin is project
 principal components, expressed in the coordinates of the first `n_src` microphones, and separated
 with the chosen method. `W` is then `(freqs, n_src, M)`. The number of sources is not estimated.
 
+### 🔢 Unknown number of sources
+
+If you do not know how many people speak, `drop_weak=True` separates into min(channels, 6) outputs and
+keeps only those that look like sources:
+
+```python
+y = ivacore.separate(x, fs, drop_weak=True)     # (samples, n) with 1 <= n <= min(channels, 6)
+```
+
+An output is dropped when it is more than 8 dB weaker than the strongest, when its loudness over time
+follows a stronger output (a copy), or when it is the steadiest of the rest and much steadier than they are
+(noise from a point source). On simulated and recorded rooms with 3 to 8 microphones and 1 to 5 talkers the
+count is right about 70% of the time (high noise, 3 or more talkers, intermittent speakers and
+talkers of very different loudness are counted too low more often); the quality of the separation hardly depends on the
+count. `ivacore.source_outputs(W, X)` returns the indices that are kept. The command line option is
+`--drop-weak`; it writes one file per kept output. It cannot be combined with `--sources`,
+`--noise-outputs` or `--online`. Default behaviour is unchanged.
+
 ### 🔊 A few strong noise sources
 A fan or a loudspeaker is a point source too, and with `n_src` outputs it takes the place of a
 talker. With spare microphones (`n_src + n_noise <= M`) give `n_noise` (`--noise-outputs`): `n_src + n_noise`
