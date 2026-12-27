@@ -13,6 +13,7 @@ Each output is the image of one source at microphone 0. `ivacore.METHODS` lists 
 |---|---|
 | `n_src` | number of sources, from 2 to M (default M) |
 | `n_noise` | strong noise sources to drop (default 0), see below |
+| `drop_weak` | separate into more outputs and keep only those that look like sources (default off), see below |
 | `n_iter` | number of iterations (the default depends on the method) |
 | `config` | `ivacore.STFTConfig(nfft, hop)` |
 | `normalize` | `False` turns off the rescaling after every iteration (faster) |
@@ -42,6 +43,9 @@ talkers of very different loudness are counted too low more often); the quality 
 count. `ivacore.source_outputs(W, X)` returns the indices that are kept. The command line option is
 `--drop-weak`; it writes one file per kept output. It cannot be combined with `--sources`,
 `--noise-outputs` or `--online`. Default behaviour is unchanged.
+
+Limits: with one talker the extra outputs of a rank-one mixture are not recognised as copies, so several
+outputs may be kept; silence gives one output; the EM-based low-SNR refinement is not part of the library.
 
 ### 🔊 A few strong noise sources
 A fan or a loudspeaker is a point source too, and with `n_src` outputs it takes the place of a

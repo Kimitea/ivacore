@@ -54,3 +54,16 @@ def test_cli_drop_weak(tmp_path):
     cli.main([str(f), str(tmp_path / "o"), "--drop-weak", "--backend", "numpy"])
     n = separate(mix, 16000, drop_weak=True, backend="numpy").shape[1]
     assert len(list(tmp_path.glob("o_*.wav"))) == n >= 1
+
+
+def test_drop_weak_edge_cases():
+    rng = np.random.default_rng(0)
+    for n_mics in (2, 4):
+        y = separate(np.zeros((16000, n_mics)), 16000, drop_weak=True)   # silence: no crash, one output
+        assert y.shape == (16000, 1) and np.isfinite(y).all()
+    y = separate(rng.standard_normal((300, 4)), 16000, drop_weak=True)    # shorter than one STFT frame
+    assert y.shape[0] == 300 and np.isfinite(y).all()
+    y = separate(rng.standard_normal((16000, 2)), 16000, drop_weak=True)  # two microphones
+    assert y.shape == (16000, 2)
+    y = separate(rng.standard_normal((16000, 8)), 16000, drop_weak=True)  # 8 microphones: at most 6 outputs
+    assert 1 <= y.shape[1] <= 6
