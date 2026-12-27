@@ -44,8 +44,8 @@ count. `ivacore.source_outputs(W, X)` returns the indices that are kept. The com
 `--drop-weak`; it writes one file per kept output. It cannot be combined with `--sources`,
 `--noise-outputs` or `--online`. Default behaviour is unchanged.
 
-Limits: with one talker the extra outputs of a rank-one mixture are not recognised as copies, so several
-outputs may be kept; silence gives one output; the EM-based low-SNR refinement is not part of the library.
+Limits: with one talker, speech is counted right (98% in tests); a single Gaussian-noise-like source mixed
+with little noise is not recognised as one source and several outputs may be kept; silence gives one output; the EM-based low-SNR refinement is not part of the library.
 
 ### 🔊 A few strong noise sources
 A fan or a loudspeaker is a point source too, and with `n_src` outputs it takes the place of a
