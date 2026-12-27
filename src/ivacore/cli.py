@@ -26,7 +26,8 @@ def noise_line(x, fs, backend="auto"):
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(description="Separate an M-channel recording into M sources, or fewer (--sources).")
+    p = argparse.ArgumentParser(description="Separate an M-channel recording into its sources: by default the sources are counted "
+                                             "(--no-drop-weak: one per channel; --sources: a given number).")
     p.add_argument("--version", action="version", version=__version__)
     p.add_argument("input")
     p.add_argument("prefix", nargs="?",
@@ -41,11 +42,12 @@ def main(argv=None):
                    help="estimate N more outputs than sources and drop the N that look least like "
                         "speech (for strong point noise; needs sources + N <= channels; not with "
                         "--online)")
-    p.add_argument("--drop-weak", action="store_true",
+    p.add_argument("--drop-weak", action=argparse.BooleanOptionalAction, default=None,
                    help="separate into more outputs than sources and keep only those that look like "
                         "sources (weak outputs, copies and steady noise are dropped); the number of "
-                        "files written then depends on the recording; not with --online, --sources "
-                        "or --noise-outputs")
+                        "files written then depends on the recording. On by default, unless "
+                        "--sources, --noise-outputs or --online is given; --no-drop-weak writes one "
+                        "file per channel as before")
     p.add_argument("--noise-info", action="store_true",
                    help="print the estimated SNR of the recording to stderr (changes no output)")
     p.add_argument("--backend", choices=("auto", "numpy", "rust"), default="auto")
@@ -64,8 +66,10 @@ def main(argv=None):
     if args.noise_outputs < 0 or (args.noise_outputs and (args.online or n_src + args.noise_outputs > x.shape[1])):
         p.error("--noise-outputs does not work with --online" if args.online else
                 f"--noise-outputs must be between 0 and {x.shape[1] - n_src}")
-    if args.drop_weak and (args.online or args.noise_outputs or args.sources is not None):
+    fixed_count = args.online or args.noise_outputs or args.sources is not None
+    if args.drop_weak and fixed_count:
         p.error("--drop-weak cannot be combined with --online, --sources or --noise-outputs")
+    drop_weak = not fixed_count if args.drop_weak is None else args.drop_weak
     if args.noise_info:
         print(noise_line(x, fs, args.backend), file=sys.stderr)
     if args.online:
@@ -74,7 +78,7 @@ def main(argv=None):
         y = np.concatenate([s.process(x), s.flush()])
     else:
         y = separate(x, fs, args.method, normalize=args.normalize, backend=args.backend,
-                     n_src=None if args.drop_weak else n_src, n_noise=args.noise_outputs, drop_weak=args.drop_weak)
+                     n_src=None if drop_weak else n_src, n_noise=args.noise_outputs, drop_weak=drop_weak)
     for k in range(y.shape[1]):
         sf.write(f"{prefix}_{k + 1}.wav", y[:, k], fs, subtype="FLOAT")
 

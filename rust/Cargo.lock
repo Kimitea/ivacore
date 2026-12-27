@@ -22,7 +22,7 @@ checksum = "62adaabb884c94955b19907d60019f4e145d091c75345379e70d1ee696f7854f"
 
 [[package]]
 name = "ivacore-cli"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "hound",
  "ivacore-core",
@@ -30,7 +30,7 @@ dependencies = [
 
 [[package]]
 name = "ivacore-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "num-complex",
  "realfft",
@@ -38,7 +38,7 @@ dependencies = [
 
 [[package]]
 name = "ivacore-py"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "ivacore-core",
  "num-complex",

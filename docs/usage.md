@@ -21,10 +21,40 @@ Each output is the image of one source at microphone 0. `ivacore.METHODS` lists 
 
 `ivacore.set_backend(...)` or the environment variable `IVACORE_BACKEND` sets the default backend.
 
+## 🧭 Which mode to use
+
+| you know... | call | outputs | notes |
+|---|---|---|---|
+| nothing special; you want the plain method | `separate(x, fs)` (the library default) | one per microphone, always M | predictable; with more speakers than microphones' worth of sources, or noise, some outputs are mixtures or noise |
+| the number of speakers N < M | `separate(x, fs, n_src=N)` | exactly N | the best choice when N is known |
+| the number of speakers N < M and one strong point noise | `separate(x, fs, n_src=N, n_noise=1)` | exactly N | drops the output that looks most like steady noise; needs N + 1 <= M |
+| nothing about the speakers | `separate(x, fs, drop_weak=True)` | 1 to min(M, 6), depends on the recording | counted right about 70% of the time |
+
+The command line uses `drop_weak` by default (`--no-drop-weak`: one file per channel; `--sources`,
+`--noise-outputs` and `--online` keep a fixed count). The library never changes its default.
+
+**When the number of outputs varies** (`drop_weak`), do not index outputs by a fixed number:
+
+```python
+y = ivacore.separate(x, fs, drop_weak=True)      # (samples, n)
+for k in range(y.shape[1]):
+    sf.write(f"speaker{k + 1}.wav", y[:, k], fs)
+# a fixed number, when you know it: y = ivacore.separate(x, fs, n_src=2)
+```
+The order of the outputs is arbitrary. To get the kept outputs of your own filters, use
+`W = ivacore.estimate(X, drop_weak=True)` or `ivacore.drop_weak_outputs(W, X)`.
+
+**Where counting is weak** (the count is right less than about 55% of the time): 3 or more talkers
+(56% with 3, 49% with 4, 30% with 5), talkers who speak only part of the time (24%), talkers of very
+different loudness (44%), and white noise at 10 dB SNR or below (47-50%). Too few outputs there mean a
+talker is merged into another output or lost; the separation quality of the outputs hardly depends on the
+count. A single non-speech, noise-like source with little noise may keep several outputs. If you need
+every talker, give `n_src` when you know the number.
+
 ## 🎤 More microphones than sources
 Give the number of sources (`n_src`, `--sources`). Each frequency bin is projected onto its `n_src`
 principal components, expressed in the coordinates of the first `n_src` microphones, and separated
-with the chosen method. `W` is then `(freqs, n_src, M)`. The number of sources is not estimated.
+with the chosen method. `W` is then `(freqs, n_src, M)`. The number of sources is not estimated unless you ask for it (`drop_weak`, below).
 
 ### 🔢 Unknown number of sources
 
@@ -40,12 +70,13 @@ follows a stronger output (a copy), or when it is the steadiest of the rest and 
 (noise from a point source). On simulated and recorded rooms with 3 to 8 microphones and 1 to 5 talkers the
 count is right about 70% of the time (high noise, 3 or more talkers, intermittent speakers and
 talkers of very different loudness are counted too low more often); the quality of the separation hardly depends on the
-count. `ivacore.source_outputs(W, X)` returns the indices that are kept. The command line option is
-`--drop-weak`; it writes one file per kept output. It cannot be combined with `--sources`,
-`--noise-outputs` or `--online`. Default behaviour is unchanged.
+count. `ivacore.source_outputs(W, X)` returns the indices that are kept.
+
+The command line writes one file per kept output and uses `drop_weak` by default; an explicit `--drop-weak`
+cannot be combined with `--sources`, `--noise-outputs` or `--online`. In the library the default is off.
 
 Limits: with one talker, speech is counted right (98% in tests); a single Gaussian-noise-like source mixed
-with little noise is not recognised as one source and several outputs may be kept; silence gives one output; the EM-based low-SNR refinement is not part of the library.
+with little noise is not recognised as one source and several outputs may be kept; silence gives one output.
 
 ### 🔊 A few strong noise sources
 A fan or a loudspeaker is a point source too, and with `n_src` outputs it takes the place of a
@@ -103,9 +134,11 @@ Needs `ivacore[io]` (soundfile).
 
 ```sh
 ivacore INPUT [PREFIX] [--method NAME] [--sources N] [--online] [--no-normalize]
-        [--noise-outputs N] [--noise-info] [--backend NAME]
+        [--noise-outputs N] [--drop-weak | --no-drop-weak] [--noise-info] [--backend NAME]
 ```
-It writes `PREFIX_1.wav` ... `PREFIX_N.wav` as 32-bit float in the current directory. Without `PREFIX` it
+It writes `PREFIX_1.wav` ... `PREFIX_N.wav` as 32-bit float in the current directory. By default the
+sources are counted (`--drop-weak`, see [which mode to use](#-which-mode-to-use)) and N is what is found,
+1 to min(channels, 6); with `--no-drop-weak` N is the number of channels, with `--sources N` it is N. Without `PREFIX` it
 is the input name without directory and extension: `ivacore rec/a.wav` writes `a_1.wav`, `a_2.wav`, ...
 
 ### 🎼 Audio formats

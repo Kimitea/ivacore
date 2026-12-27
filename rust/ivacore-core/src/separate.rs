@@ -295,3 +295,27 @@ pub fn separate_dropping(
     out.truncate(n * outputs);
     Ok(out)
 }
+
+/// [`separate`] for an unknown number of sources: estimates `o.sources` (default `min(channels, 6)`)
+/// outputs and keeps those that look like sources (see `source_outputs`). Returns the waveform
+/// `[sample][kept]` and the number of kept outputs.
+pub fn separate_counting(
+    x: &[f64],
+    channels: usize,
+    config: StftConfig,
+    o: EstimateOptions,
+) -> Result<(Vec<f64>, usize), Error> {
+    if channels < 2 || x.is_empty() || !x.len().is_multiple_of(channels) {
+        return Err(Error("x must have shape (samples, channels) with at least 2 channels"));
+    }
+    let n = x.len() / channels;
+    let stft = Stft::new(config);
+    let (spec, d) = stft.forward(x, channels);
+    let k0 = o.sources.unwrap_or(channels.min(crate::MAX_OUTPUTS));
+    let all = estimate(&spec, d, None, EstimateOptions { sources: Some(k0), ..o })?;
+    let (w, kept) = crate::drop_weak_outputs(&all, &spec, d, crate::CountOptions::default());
+    let y = project_back(&w, &spec, d, false);
+    let mut out = stft.inverse(&y, Dims { channels: kept, ..d });
+    out.truncate(n * kept);
+    Ok((out, kept))
+}

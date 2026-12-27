@@ -46,5 +46,5 @@ def test_invalid_input(bad):
 def test_cli(tmp_path):
     sf = pytest.importorskip("soundfile")
     sf.write(tmp_path / "in.wav", synth.mixture(0, seconds=2.0)[0] * 0.01, 16000, subtype="FLOAT")
-    main([str(tmp_path / "in.wav"), str(tmp_path / "out")])
+    main([str(tmp_path / "in.wav"), str(tmp_path / "out"), "--no-drop-weak"])
     assert len(sf.read(tmp_path / "out_2.wav")[0]) == 32000

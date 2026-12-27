@@ -6,6 +6,7 @@
 //! `[freq][output][channel]`.
 #![forbid(unsafe_code)]
 
+mod count;
 mod ip;
 mod iss;
 mod noise;
@@ -17,13 +18,14 @@ mod subspace;
 
 pub use num_complex::Complex;
 
+pub use count::{drop_weak_outputs, source_outputs, CountOptions, MAX_OUTPUTS};
 pub use ip::auxiva_ip;
 pub use iss::{band_refine, identity, make_bands, subband_split, sweep, sweep_band, Model};
 pub use noise::{block_length, estimate_noise, select_outputs, NoiseEstimate};
 pub use online::{Mode, OnlineConfig, OnlineSeparator, Startup};
 pub use separate::{
-    apply_gains, estimate, output_gains, project_back, separate, separate_dropping,
-    EstimateOptions, Method,
+    apply_gains, estimate, output_gains, project_back, separate, separate_counting,
+    separate_dropping, EstimateOptions, Method,
 };
 pub use stft::{Stft, StftConfig};
 

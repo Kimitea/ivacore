@@ -44,16 +44,28 @@ def test_drop_weak_arguments():
         estimate(X, drop_weak=True, W0=np.zeros((X.shape[0], 3, 3)))
 
 
-def test_cli_drop_weak(tmp_path):
+def test_cli_counts_the_sources_by_default(tmp_path):
+    import pytest
     import soundfile as sf
 
     from ivacore import cli
     mix, _ = synth.mixture(1, seconds=8, n_src=2, n_mics=4)
     f = tmp_path / "m.wav"
     sf.write(f, mix, 16000, subtype="FLOAT")
-    cli.main([str(f), str(tmp_path / "o"), "--drop-weak", "--backend", "numpy"])
     n = separate(mix, 16000, drop_weak=True, backend="numpy").shape[1]
-    assert len(list(tmp_path.glob("o_*.wav"))) == n >= 1
+
+    def files(*args):
+        for g in tmp_path.glob("o_*.wav"):
+            g.unlink()
+        cli.main([str(f), str(tmp_path / "o"), "--backend", "numpy", *args])
+        return len(list(tmp_path.glob("o_*.wav")))
+
+    assert files() == files("--drop-weak") == n >= 1          # the default
+    assert files("--no-drop-weak") == 4                       # one per channel, as before
+    assert files("--sources", "2") == 2                       # a given count switches it off
+    assert files("--online") == 4
+    with pytest.raises(SystemExit):
+        files("--drop-weak", "--sources", "2")
 
 
 def test_drop_weak_edge_cases():
