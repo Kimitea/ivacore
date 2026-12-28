@@ -1,6 +1,7 @@
 //! Batch estimation. Mirrors ivacore/separate.py.
 use crate::ip::solve;
 use crate::iss::{band_refine, identity, subband_split, sweep, Model};
+use crate::noise::select_outputs;
 use crate::stft::{Stft, StftConfig};
 use crate::subspace::subspace;
 use crate::{ip, Dims, Error, C32, C64};
@@ -260,15 +261,36 @@ pub fn separate(
     config: StftConfig,
     o: EstimateOptions,
 ) -> Result<Vec<f64>, Error> {
+    separate_dropping(x, channels, config, o, 0)
+}
+
+/// [`separate`] that estimates `n_noise` more outputs than sources and drops the ones that look
+/// least like speech (`select_outputs`); needs `sources + n_noise <= channels`.
+pub fn separate_dropping(
+    x: &[f64],
+    channels: usize,
+    config: StftConfig,
+    o: EstimateOptions,
+    n_noise: usize,
+) -> Result<Vec<f64>, Error> {
     if channels < 2 || x.is_empty() || !x.len().is_multiple_of(channels) {
         return Err(Error("x must have shape (samples, channels) with at least 2 channels"));
     }
     let n = x.len() / channels;
     let stft = Stft::new(config);
     let (spec, d) = stft.forward(x, channels);
-    let w = estimate(&spec, d, None, o)?;
-    let y = project_back(&w, &spec, d, false);
     let outputs = o.sources.unwrap_or(channels);
+    let w = if n_noise == 0 {
+        estimate(&spec, d, None, o)?
+    } else {
+        if outputs + n_noise > channels {
+            return Err(Error("n_noise must be between 0 and channels - n_src"));
+        }
+        let all =
+            estimate(&spec, d, None, EstimateOptions { sources: Some(outputs + n_noise), ..o })?;
+        select_outputs(&all, &spec, d, outputs)
+    };
+    let y = project_back(&w, &spec, d, false);
     let mut out = stft.inverse(&y, Dims { channels: outputs, ..d });
     out.truncate(n * outputs);
     Ok(out)

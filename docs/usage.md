@@ -12,6 +12,7 @@ Each output is the image of one source at microphone 0. `ivacore.METHODS` lists 
 | option | meaning |
 |---|---|
 | `n_src` | number of sources, from 2 to M (default M) |
+| `n_noise` | strong noise sources to drop (default 0), see below |
 | `n_iter` | number of iterations (the default depends on the method) |
 | `config` | `ivacore.STFTConfig(nfft, hop)` |
 | `normalize` | `False` turns off the rescaling after every iteration (faster) |
@@ -23,6 +24,38 @@ Each output is the image of one source at microphone 0. `ivacore.METHODS` lists 
 Give the number of sources (`n_src`, `--sources`). Each frequency bin is projected onto its `n_src`
 principal components, expressed in the coordinates of the first `n_src` microphones, and separated
 with the chosen method. `W` is then `(freqs, n_src, M)`. The number of sources is not estimated.
+
+### 🔊 A few strong noise sources
+A fan or a loudspeaker is a point source too, and with `n_src` outputs it takes the place of a
+talker. With spare microphones (`n_src + n_noise <= M`) give `n_noise` (`--noise-outputs`): `n_src + n_noise`
+outputs are estimated and the `n_noise` whose power over time is the steadiest (the least bursty,
+which is what noise looks like next to speech) are dropped.
+
+```python
+y = ivacore.separate(x, fs, n_src=2, n_noise=1)   # 2 talkers and 1 fan, 4 or more microphones
+```
+
+`n_noise=0` (default) changes nothing. The choice is made by `ivacore.select_outputs(W, X, keep)`.
+Use `n_noise=1`. On simulated and measured rooms (12 rooms, 3 talkers, one white point noise, 4 or 5 microphones, 2 mixtures
+each) it raised the SI-SDR improvement from 10.5 to 15.0 dB at 20 dB SNR and from 4.1 to 12.9 dB at 10 dB SNR
+(4 microphones; 5 microphones: 10.8 to 15.1 and 4.5 to 13.5), against `n_src` outputs from the same
+microphones, and was better in 93 of 95 mixtures. With `n_noise=2` the choice is less reliable (9.1 and
+10.2 dB with 5 microphones, below `n_noise=1`). The rule needs the noise to be steadier than speech: it can pick
+wrongly for steady sources such as a second continuous talker.
+
+## 📉 Noise level
+`ivacore.estimate_noise(X)` estimates the noise from the recording alone: `sigma2` (power per channel and bin), `snr_db`
+and `tone_bins` (bins with a steady narrow tone such as mains hum). It assumes noise that is white across the
+channels and roughly steady, and needs two blocks of `max(12, 3 * channels)` frames (about 3 s at 2 or 3
+channels with the default window). It costs about 4 % of a separation. `ivacore INPUT --noise-info` prints the
+result and changes no output. It does not change the separation; nothing in ivacore uses it yet.
+
+It is reliable for steady noise of any spectral shape that is the same in all channels (error within about 3 dB
+below 15 dB SNR). It is not for:
+- a different noise level or spectrum in each channel,
+- bursts and strong time variation (the quiet blocks decide),
+- a hum, which is reported in `tone_bins` instead,
+- high SNR with reverberation: the estimate stops at about 15 to 18 dB (RT60 0.3 s) and lower for a longer one.
 
 ## 🔴 Online
 ```python
@@ -47,7 +80,8 @@ out.append(separator.flush())
 Needs `ivacore[io]` (soundfile).
 
 ```sh
-ivacore INPUT [PREFIX] [--method NAME] [--sources N] [--online] [--no-normalize] [--backend NAME]
+ivacore INPUT [PREFIX] [--method NAME] [--sources N] [--online] [--no-normalize]
+        [--noise-outputs N] [--noise-info] [--backend NAME]
 ```
 It writes `PREFIX_1.wav` ... `PREFIX_N.wav` as 32-bit float in the current directory. Without `PREFIX` it
 is the input name without directory and extension: `ivacore rec/a.wav` writes `a_1.wav`, `a_2.wav`, ...
