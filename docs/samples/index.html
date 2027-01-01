@@ -5,48 +5,118 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ivacore: listening samples</title>
 <style>
-:root { color-scheme: light dark; --line: #8884; --muted: #777; }
-body { font: 16px/1.5 system-ui, sans-serif; max-width: 62rem; margin: 0 auto; padding: 1rem 1.2rem 3rem; }
-h1 { font-size: 1.6rem; } h2 { font-size: 1.2rem; margin-top: 2.2rem; }
-table { border-collapse: collapse; width: 100%; margin: .6rem 0; }
-th, td { border: 1px solid var(--line); padding: .35rem .5rem; text-align: left; vertical-align: middle; }
-th { font-weight: 600; } td.num { white-space: nowrap; }
-audio { width: 100%; min-width: 9rem; max-width: 16rem; height: 2.2rem; }
-.mix audio { max-width: 24rem; }
-.scroll { overflow-x: auto; }
-img { max-width: 100%; height: auto; border: 1px solid var(--line); }
+:root {
+  color-scheme: light dark;
+  --bg: #f6f7fb; --card: #ffffff; --text: #1d2433; --muted: #5d667a; --line: #dfe3ee;
+  --accent: #4f46e5; --accent-2: #0891b2; --head-from: #4338ca; --head-to: #0e7490;
+  --c-mix: #6b7280; --c-ref: #2f855a; --c-ss: #4f46e5; --c-aux: #c2410c;
+  --tint-mix: #6b728014; --tint-ref: #2f855a14; --tint-ss: #4f46e51a; --tint-aux: #c2410c14;
+  --good: #1f7a4d; --bad: #b4232c; --weak: #b45309;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1320; --card: #181d2e; --text: #e8ebf5; --muted: #a0a8bd; --line: #2b3250;
+    --accent: #8b93ff; --accent-2: #38bdf8; --head-from: #312e81; --head-to: #164e63;
+    --c-mix: #9ca3af; --c-ref: #5fd39a; --c-ss: #9aa2ff; --c-aux: #fb9a64;
+    --tint-mix: #9ca3af1a; --tint-ref: #5fd39a18; --tint-ss: #9aa2ff22; --tint-aux: #fb9a6418;
+    --good: #5fd39a; --bad: #ff8a8f; --weak: #f5b25a;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+a { color: var(--accent); }
+code { font-size: .92em; }
+header { background: linear-gradient(120deg, var(--head-from), var(--head-to)); color: #fff; padding: 2.2rem 1.2rem 2rem; }
+header .in, main { max-width: 64rem; margin: 0 auto; }
+header h1 { margin: 0 0 .3rem; font-size: 2rem; letter-spacing: .01em; }
+header p { margin: 0; max-width: 42rem; opacity: .95; }
+header nav { margin-top: 1rem; font-size: .95rem; }
+header nav a { color: #fff; margin-right: 1.1rem; text-decoration-color: #fff8; }
+main { padding: 1.2rem 1.2rem 3rem; }
+.intro { color: var(--muted); margin: .2rem 0 1rem; }
+.legend { display: flex; flex-wrap: wrap; gap: .5rem 1.1rem; margin: 0 0 1.2rem; padding: 0; list-style: none; font-size: .92rem; }
+.legend li { display: flex; align-items: center; gap: .4rem; }
+.dot { width: .8rem; height: .8rem; border-radius: 50%; display: inline-block; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 1rem 1.1rem 1.1rem; margin: 1.3rem 0; box-shadow: 0 1px 3px #0000000d; }
+.card h2 { margin: 0; font-size: 1.25rem; }
+.card h2 .sub { display: block; font-size: .9rem; font-weight: 400; color: var(--muted); margin-top: .1rem; }
+.card.weak { border-color: var(--weak); }
+.badge { font-size: .72rem; font-weight: 600; vertical-align: middle; margin-left: .5rem; padding: .1rem .5rem; border-radius: 99px; background: var(--weak); color: #fff; }
+.row { display: grid; grid-template-columns: 11.5rem 1fr 5.5rem; gap: .5rem .8rem; align-items: center; padding: .55rem .7rem; margin-top: .45rem; border-radius: 10px; border-left: 5px solid var(--c); background: var(--t); }
+.row .name { font-weight: 600; line-height: 1.25; }
+.row .name small { display: block; font-weight: 400; color: var(--muted); font-size: .8rem; }
+.row .players { display: flex; flex-wrap: wrap; gap: .4rem .8rem; }
+.row .players label { font-size: .75rem; color: var(--muted); display: block; line-height: 1.1; margin-bottom: .1rem; }
+.row .players audio { width: 13.5rem; max-width: 100%; height: 2.2rem; }
+.row .val { text-align: right; font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.row .val small { display: block; font-size: .7rem; font-weight: 400; color: var(--muted); }
+.mix { --c: var(--c-mix); --t: var(--tint-mix); } .ref { --c: var(--c-ref); --t: var(--tint-ref); }
+.ss { --c: var(--c-ss); --t: var(--tint-ss); } .aux { --c: var(--c-aux); --t: var(--tint-aux); }
+.mix .name { color: var(--c-mix); } .ref .name { color: var(--c-ref); } .ss .name { color: var(--c-ss); } .aux .name { color: var(--c-aux); }
+.val.good { color: var(--good); } .val.low { color: var(--weak); } .val.neg { color: var(--bad); }
+details { margin-top: .8rem; } summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; margin-top: .5rem; background: #fff; }
 .muted { color: var(--muted); font-size: .9rem; }
+.credits { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 1rem 1.1rem; font-size: .92rem; }
+.credits h2 { margin-top: 0; font-size: 1.05rem; }
+@media (max-width: 640px) {
+  header h1 { font-size: 1.6rem; }
+  .row { grid-template-columns: 1fr auto; }
+  .row .players { grid-column: 1 / -1; grid-row: 2; }
+  .row .players audio { width: 100%; }
+  .row .players > div { flex: 1 1 100%; }
+}
 </style>
 </head>
 <body>
-<h1>🎧 ivacore: listening samples</h1>
-<p>12 s at 16 kHz with as many microphones as speakers. For each condition the scene is the one with the
-<strong>median</strong> <code>ss-band-tvg</code> score among 20 random mixtures. The number is the SI-SDR improvement
-(dB, higher is better), averaged over speakers.
-Only one file plays at a time.</p>
-<p class="muted"><a href="https://github.com/Kimitea/ivacore">ivacore on GitHub</a> ·
-<a href="README.md">this page as a table of links</a> · <a href="CREDITS.txt">credits</a></p>
-
-<h2>Two speakers, measured room, RT60 about 0.16 s</h2>
-<p class="mix">Mixture (microphone 1): <audio controls preload="none" src="2spk_short/mixture.mp3"></audio></p>
-<div class="scroll"><table>
-<tr><th></th><th>speaker 1</th><th>speaker 2</th><th>SI-SDR improvement</th></tr><tr><td>Reference</td><td><audio controls preload="none" src="2spk_short/reference_1.mp3"></audio></td><td><audio controls preload="none" src="2spk_short/reference_2.mp3"></audio></td><td class="num"></td></tr><tr><td><code>ss-band-tvg</code> (default)</td><td><audio controls preload="none" src="2spk_short/ss-band-tvg_1.mp3"></audio></td><td><audio controls preload="none" src="2spk_short/ss-band-tvg_2.mp3"></audio></td><td class="num">19.7 dB</td></tr><tr><td>AuxIVA (pyroomacoustics)</td><td><audio controls preload="none" src="2spk_short/auxiva_1.mp3"></audio></td><td><audio controls preload="none" src="2spk_short/auxiva_2.mp3"></audio></td><td class="num">12.4 dB</td></tr></table></div>
-<details><summary>Spectrograms</summary><p><img src="2spk_short/spectrograms.png" alt="spectrograms of the mixture, references and separated outputs of the scene: Two speakers, measured room, RT60 about 0.16 s" loading="lazy"></p><p class="muted">They also show <code>tvg-band</code> and <code>tvg-iss</code>.</p></details>
-<h2>Three speakers, measured room, RT60 about 0.16 s</h2>
-<p class="mix">Mixture (microphone 1): <audio controls preload="none" src="3spk_short/mixture.mp3"></audio></p>
-<div class="scroll"><table>
-<tr><th></th><th>speaker 1</th><th>speaker 2</th><th>speaker 3</th><th>SI-SDR improvement</th></tr><tr><td>Reference</td><td><audio controls preload="none" src="3spk_short/reference_1.mp3"></audio></td><td><audio controls preload="none" src="3spk_short/reference_2.mp3"></audio></td><td><audio controls preload="none" src="3spk_short/reference_3.mp3"></audio></td><td class="num"></td></tr><tr><td><code>ss-band-tvg</code> (default)</td><td><audio controls preload="none" src="3spk_short/ss-band-tvg_1.mp3"></audio></td><td><audio controls preload="none" src="3spk_short/ss-band-tvg_2.mp3"></audio></td><td><audio controls preload="none" src="3spk_short/ss-band-tvg_3.mp3"></audio></td><td class="num">17.8 dB</td></tr><tr><td>AuxIVA (pyroomacoustics)</td><td><audio controls preload="none" src="3spk_short/auxiva_1.mp3"></audio></td><td><audio controls preload="none" src="3spk_short/auxiva_2.mp3"></audio></td><td><audio controls preload="none" src="3spk_short/auxiva_3.mp3"></audio></td><td class="num">3.6 dB</td></tr></table></div>
-<details><summary>Spectrograms</summary><p><img src="3spk_short/spectrograms.png" alt="spectrograms of the mixture, references and separated outputs of the scene: Three speakers, measured room, RT60 about 0.16 s" loading="lazy"></p><p class="muted">They also show <code>tvg-band</code> and <code>tvg-iss</code>.</p></details>
-<h2>Four speakers, measured room, RT60 about 0.6 s</h2>
-<p class="mix">Mixture (microphone 1): <audio controls preload="none" src="4spk_long/mixture.mp3"></audio></p>
-<div class="scroll"><table>
-<tr><th></th><th>speaker 1</th><th>speaker 2</th><th>speaker 3</th><th>speaker 4</th><th>SI-SDR improvement</th></tr><tr><td>Reference</td><td><audio controls preload="none" src="4spk_long/reference_1.mp3"></audio></td><td><audio controls preload="none" src="4spk_long/reference_2.mp3"></audio></td><td><audio controls preload="none" src="4spk_long/reference_3.mp3"></audio></td><td><audio controls preload="none" src="4spk_long/reference_4.mp3"></audio></td><td class="num"></td></tr><tr><td><code>ss-band-tvg</code> (default)</td><td><audio controls preload="none" src="4spk_long/ss-band-tvg_1.mp3"></audio></td><td><audio controls preload="none" src="4spk_long/ss-band-tvg_2.mp3"></audio></td><td><audio controls preload="none" src="4spk_long/ss-band-tvg_3.mp3"></audio></td><td><audio controls preload="none" src="4spk_long/ss-band-tvg_4.mp3"></audio></td><td class="num">11.3 dB</td></tr><tr><td>AuxIVA (pyroomacoustics)</td><td><audio controls preload="none" src="4spk_long/auxiva_1.mp3"></audio></td><td><audio controls preload="none" src="4spk_long/auxiva_2.mp3"></audio></td><td><audio controls preload="none" src="4spk_long/auxiva_3.mp3"></audio></td><td><audio controls preload="none" src="4spk_long/auxiva_4.mp3"></audio></td><td class="num">2.7 dB</td></tr></table></div>
-<details><summary>Spectrograms</summary><p><img src="4spk_long/spectrograms.png" alt="spectrograms of the mixture, references and separated outputs of the scene: Four speakers, measured room, RT60 about 0.6 s" loading="lazy"></p><p class="muted">They also show <code>tvg-band</code> and <code>tvg-iss</code>.</p></details>
-<h2>A weak case: four speakers, simulated room (RT60 0.3 s), noise at SNR 20 dB</h2>
-<p class="mix">Mixture (microphone 1): <audio controls preload="none" src="weak_case_4spk_noisy/mixture.mp3"></audio></p>
-<div class="scroll"><table>
-<tr><th></th><th>speaker 1</th><th>speaker 2</th><th>speaker 3</th><th>speaker 4</th><th>SI-SDR improvement</th></tr><tr><td>Reference</td><td><audio controls preload="none" src="weak_case_4spk_noisy/reference_1.mp3"></audio></td><td><audio controls preload="none" src="weak_case_4spk_noisy/reference_2.mp3"></audio></td><td><audio controls preload="none" src="weak_case_4spk_noisy/reference_3.mp3"></audio></td><td><audio controls preload="none" src="weak_case_4spk_noisy/reference_4.mp3"></audio></td><td class="num"></td></tr><tr><td><code>ss-band-tvg</code> (default)</td><td><audio controls preload="none" src="weak_case_4spk_noisy/ss-band-tvg_1.mp3"></audio></td><td><audio controls preload="none" src="weak_case_4spk_noisy/ss-band-tvg_2.mp3"></audio></td><td><audio controls preload="none" src="weak_case_4spk_noisy/ss-band-tvg_3.mp3"></audio></td><td><audio controls preload="none" src="weak_case_4spk_noisy/ss-band-tvg_4.mp3"></audio></td><td class="num">2.1 dB</td></tr><tr><td>AuxIVA (pyroomacoustics)</td><td><audio controls preload="none" src="weak_case_4spk_noisy/auxiva_1.mp3"></audio></td><td><audio controls preload="none" src="weak_case_4spk_noisy/auxiva_2.mp3"></audio></td><td><audio controls preload="none" src="weak_case_4spk_noisy/auxiva_3.mp3"></audio></td><td><audio controls preload="none" src="weak_case_4spk_noisy/auxiva_4.mp3"></audio></td><td class="num">-0.8 dB</td></tr></table></div>
-<details><summary>Spectrograms</summary><p><img src="weak_case_4spk_noisy/spectrograms.png" alt="spectrograms of the mixture, references and separated outputs of the scene: A weak case: four speakers, simulated room (RT60 0.3 s), noise at SNR 20 dB" loading="lazy"></p><p class="muted">They also show <code>tvg-band</code> and <code>tvg-iss</code>.</p></details>
+<header><div class="in">
+<h1>🎧 ivacore</h1>
+<p>Blind source separation by independent vector analysis. Listen to the mixture and to what each method recovers, in four rooms from easy to hard.</p>
+<nav><a href="https://github.com/Kimitea/ivacore">GitHub</a><a href="README.md">Samples as a table of links</a><a href="CREDITS.txt">Credits</a></nav>
+</div></header>
+<main>
+<p class="intro">12 s at 16 kHz with as many microphones as speakers. For each condition the scene is the one with the
+<strong>median</strong> <code>ss-band-tvg</code> score among 20 random mixtures. The number on the right is the SI-SDR
+improvement (dB, higher is better), averaged over speakers. Only one file plays at a time.</p>
+<ul class="legend" aria-label="legend">
+<li><span class="dot" style="background:var(--c-mix)"></span>Mixture (microphone 1)</li>
+<li><span class="dot" style="background:var(--c-ref)"></span>Reference (the clean speakers)</li>
+<li><span class="dot" style="background:var(--c-ss)"></span><code>ss-band-tvg</code> (default)</li>
+<li><span class="dot" style="background:var(--c-aux)"></span>AuxIVA (pyroomacoustics)</li>
+</ul>
+<section class="card">
+<h2>Two speakers<span class="sub">measured room, RT60 about 0.16 s</span></h2>
+<div class="row mix"><div class="name">Mixture<small>microphone 1</small></div><div class="players"><div><audio controls preload="none" src="2spk_short/mixture.mp3"></audio></div></div><div></div></div>
+<div class="row ref"><div class="name">Reference<small>clean speakers</small></div><div class="players"><div><label>speaker 1</label><audio controls preload="none" src="2spk_short/reference_1.mp3"></audio></div><div><label>speaker 2</label><audio controls preload="none" src="2spk_short/reference_2.mp3"></audio></div></div><div></div></div>
+<div class="row ss"><div class="name"><code>ss-band-tvg</code><small>default method</small></div><div class="players"><div><label>speaker 1</label><audio controls preload="none" src="2spk_short/ss-band-tvg_1.mp3"></audio></div><div><label>speaker 2</label><audio controls preload="none" src="2spk_short/ss-band-tvg_2.mp3"></audio></div></div><div class="val good">19.7 dB<small>SI-SDR improvement</small></div></div>
+<div class="row aux"><div class="name">AuxIVA<small>pyroomacoustics</small></div><div class="players"><div><label>speaker 1</label><audio controls preload="none" src="2spk_short/auxiva_1.mp3"></audio></div><div><label>speaker 2</label><audio controls preload="none" src="2spk_short/auxiva_2.mp3"></audio></div></div><div class="val good">12.4 dB<small>SI-SDR improvement</small></div></div>
+<details><summary>Spectrograms</summary><img src="2spk_short/spectrograms.png" alt="spectrograms of the mixture, references and separated outputs of the scene: Two speakers, measured room, RT60 about 0.16 s" loading="lazy"><p class="muted">They also show <code>tvg-band</code> and <code>tvg-iss</code>.</p></details>
+</section>
+<section class="card">
+<h2>Three speakers<span class="sub">measured room, RT60 about 0.16 s</span></h2>
+<div class="row mix"><div class="name">Mixture<small>microphone 1</small></div><div class="players"><div><audio controls preload="none" src="3spk_short/mixture.mp3"></audio></div></div><div></div></div>
+<div class="row ref"><div class="name">Reference<small>clean speakers</small></div><div class="players"><div><label>speaker 1</label><audio controls preload="none" src="3spk_short/reference_1.mp3"></audio></div><div><label>speaker 2</label><audio controls preload="none" src="3spk_short/reference_2.mp3"></audio></div><div><label>speaker 3</label><audio controls preload="none" src="3spk_short/reference_3.mp3"></audio></div></div><div></div></div>
+<div class="row ss"><div class="name"><code>ss-band-tvg</code><small>default method</small></div><div class="players"><div><label>speaker 1</label><audio controls preload="none" src="3spk_short/ss-band-tvg_1.mp3"></audio></div><div><label>speaker 2</label><audio controls preload="none" src="3spk_short/ss-band-tvg_2.mp3"></audio></div><div><label>speaker 3</label><audio controls preload="none" src="3spk_short/ss-band-tvg_3.mp3"></audio></div></div><div class="val good">17.8 dB<small>SI-SDR improvement</small></div></div>
+<div class="row aux"><div class="name">AuxIVA<small>pyroomacoustics</small></div><div class="players"><div><label>speaker 1</label><audio controls preload="none" src="3spk_short/auxiva_1.mp3"></audio></div><div><label>speaker 2</label><audio controls preload="none" src="3spk_short/auxiva_2.mp3"></audio></div><div><label>speaker 3</label><audio controls preload="none" src="3spk_short/auxiva_3.mp3"></audio></div></div><div class="val low">3.6 dB<small>SI-SDR improvement</small></div></div>
+<details><summary>Spectrograms</summary><img src="3spk_short/spectrograms.png" alt="spectrograms of the mixture, references and separated outputs of the scene: Three speakers, measured room, RT60 about 0.16 s" loading="lazy"><p class="muted">They also show <code>tvg-band</code> and <code>tvg-iss</code>.</p></details>
+</section>
+<section class="card">
+<h2>Four speakers<span class="sub">measured room, RT60 about 0.6 s</span></h2>
+<div class="row mix"><div class="name">Mixture<small>microphone 1</small></div><div class="players"><div><audio controls preload="none" src="4spk_long/mixture.mp3"></audio></div></div><div></div></div>
+<div class="row ref"><div class="name">Reference<small>clean speakers</small></div><div class="players"><div><label>speaker 1</label><audio controls preload="none" src="4spk_long/reference_1.mp3"></audio></div><div><label>speaker 2</label><audio controls preload="none" src="4spk_long/reference_2.mp3"></audio></div><div><label>speaker 3</label><audio controls preload="none" src="4spk_long/reference_3.mp3"></audio></div><div><label>speaker 4</label><audio controls preload="none" src="4spk_long/reference_4.mp3"></audio></div></div><div></div></div>
+<div class="row ss"><div class="name"><code>ss-band-tvg</code><small>default method</small></div><div class="players"><div><label>speaker 1</label><audio controls preload="none" src="4spk_long/ss-band-tvg_1.mp3"></audio></div><div><label>speaker 2</label><audio controls preload="none" src="4spk_long/ss-band-tvg_2.mp3"></audio></div><div><label>speaker 3</label><audio controls preload="none" src="4spk_long/ss-band-tvg_3.mp3"></audio></div><div><label>speaker 4</label><audio controls preload="none" src="4spk_long/ss-band-tvg_4.mp3"></audio></div></div><div class="val good">11.3 dB<small>SI-SDR improvement</small></div></div>
+<div class="row aux"><div class="name">AuxIVA<small>pyroomacoustics</small></div><div class="players"><div><label>speaker 1</label><audio controls preload="none" src="4spk_long/auxiva_1.mp3"></audio></div><div><label>speaker 2</label><audio controls preload="none" src="4spk_long/auxiva_2.mp3"></audio></div><div><label>speaker 3</label><audio controls preload="none" src="4spk_long/auxiva_3.mp3"></audio></div><div><label>speaker 4</label><audio controls preload="none" src="4spk_long/auxiva_4.mp3"></audio></div></div><div class="val low">2.7 dB<small>SI-SDR improvement</small></div></div>
+<details><summary>Spectrograms</summary><img src="4spk_long/spectrograms.png" alt="spectrograms of the mixture, references and separated outputs of the scene: Four speakers, measured room, RT60 about 0.6 s" loading="lazy"><p class="muted">They also show <code>tvg-band</code> and <code>tvg-iss</code>.</p></details>
+</section>
+<section class="card weak">
+<h2>A weak case: four speakers<span class="badge">weak case</span><span class="sub">simulated room (RT60 0.3 s), noise at SNR 20 dB</span></h2>
+<div class="row mix"><div class="name">Mixture<small>microphone 1</small></div><div class="players"><div><audio controls preload="none" src="weak_case_4spk_noisy/mixture.mp3"></audio></div></div><div></div></div>
+<div class="row ref"><div class="name">Reference<small>clean speakers</small></div><div class="players"><div><label>speaker 1</label><audio controls preload="none" src="weak_case_4spk_noisy/reference_1.mp3"></audio></div><div><label>speaker 2</label><audio controls preload="none" src="weak_case_4spk_noisy/reference_2.mp3"></audio></div><div><label>speaker 3</label><audio controls preload="none" src="weak_case_4spk_noisy/reference_3.mp3"></audio></div><div><label>speaker 4</label><audio controls preload="none" src="weak_case_4spk_noisy/reference_4.mp3"></audio></div></div><div></div></div>
+<div class="row ss"><div class="name"><code>ss-band-tvg</code><small>default method</small></div><div class="players"><div><label>speaker 1</label><audio controls preload="none" src="weak_case_4spk_noisy/ss-band-tvg_1.mp3"></audio></div><div><label>speaker 2</label><audio controls preload="none" src="weak_case_4spk_noisy/ss-band-tvg_2.mp3"></audio></div><div><label>speaker 3</label><audio controls preload="none" src="weak_case_4spk_noisy/ss-band-tvg_3.mp3"></audio></div><div><label>speaker 4</label><audio controls preload="none" src="weak_case_4spk_noisy/ss-band-tvg_4.mp3"></audio></div></div><div class="val low">2.1 dB<small>SI-SDR improvement</small></div></div>
+<div class="row aux"><div class="name">AuxIVA<small>pyroomacoustics</small></div><div class="players"><div><label>speaker 1</label><audio controls preload="none" src="weak_case_4spk_noisy/auxiva_1.mp3"></audio></div><div><label>speaker 2</label><audio controls preload="none" src="weak_case_4spk_noisy/auxiva_2.mp3"></audio></div><div><label>speaker 3</label><audio controls preload="none" src="weak_case_4spk_noisy/auxiva_3.mp3"></audio></div><div><label>speaker 4</label><audio controls preload="none" src="weak_case_4spk_noisy/auxiva_4.mp3"></audio></div></div><div class="val neg">-0.8 dB<small>SI-SDR improvement</small></div></div>
+<details><summary>Spectrograms</summary><img src="weak_case_4spk_noisy/spectrograms.png" alt="spectrograms of the mixture, references and separated outputs of the scene: A weak case: four speakers, simulated room (RT60 0.3 s), noise at SNR 20 dB" loading="lazy"><p class="muted">They also show <code>tvg-band</code> and <code>tvg-iss</code>.</p></details>
+</section>
+<section class="credits">
 <h2>Credits and licence</h2>
 <p>Speech: LibriSpeech test-clean (V. Panayotov, G. Chen, D. Povey, S. Khudanpur, ICASSP 2015), CC BY 4.0,
 <a href="https://openslr.org/12">openslr.org/12</a>.<br>
@@ -55,7 +125,8 @@ Room impulse responses: dEchorate v1.0 (D. Di Carlo, P. Tandeitnik, C. Foy, N. B
 Changes: utterances joined and peak-normalised, convolved with the room responses, mixed, resampled to 16 kHz, separated, encoded as MP3.<br>
 These audio files are provided under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
 (<a href="CREDITS.txt">CREDITS.txt</a>). The code is Apache-2.0.</p>
-
+</section>
+</main>
 <script>
 // play one file at a time
 document.addEventListener("play", function (e) {
