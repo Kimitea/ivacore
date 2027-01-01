@@ -1,6 +1,12 @@
-# 🎧 ivacore（日本語）
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/ivacore-logo-dark.svg">
+    <img alt="ivacore" src="../assets/ivacore-logo-light.svg" width="320">
+  </picture>
+</h1>
 
-[English](../../README.md)（正式版。内容が食い違う場合は英語版を参照してください）
+[English](../../README.md)（正式版。内容が食い違う場合は英語版を参照してください）・
+[聞き比べページ](https://kimitea.github.io/ivacore/samples/)
 
 独立ベクトル分析（IVA）によるブラインド音源分離のライブラリです。M 本のマイクの録音から、学習データや部屋の
 情報なしに、最大 M 人の話者の声を取り出します。一括処理とブロックオンライン処理、Rust コアと NumPy 参照実装、
@@ -59,8 +65,9 @@ ivacore mix.wav --no-drop-weak       # 0.2 より前のとおり、チャンネ�
 
 ## 🧠 手法と結果
 提案しているのは、話者ごとの時変分散を周波数帯域ごとに分ける**帯域細分化**の段階です。既定の `ss-band-tvg` は
-サブバンド分割の後にこれを行います。説明と図は [method.md](method.md)、数値は [../evaluation.md](../evaluation.md)、
-分離サンプルは [../samples/README.md](../samples/README.md) にあります（後の 2 つは英語）。
+サブバンド分割の後にこれを行います。説明と図は [method.md](method.md)、数値は [../evaluation.md](../evaluation.md)（英語）にあります。
+分離サンプルは[聞き比べページ](https://kimitea.github.io/ivacore/samples/)で、混合音と各手法の出力をブラウザで再生できます
+（英語。リンクの表は [../samples/README.md](../samples/README.md)）。
 
 雑音があり話者が 3〜4 人の条件では、どの手法も性能が低く、差は小さくなります。
 
