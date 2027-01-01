@@ -9,7 +9,8 @@ of two waves that part to the left and the right: a mixture separated into its s
 | `ivacore-logo-stacked-light.svg`, `ivacore-logo-stacked-dark.svg` | Owl above the name |
 | `ivacore-mark-light.svg`, `ivacore-mark-dark.svg` | Owl only |
 | `favicon.svg` | Favicon that follows the browser's light or dark setting |
-| `favicon-light.svg`, `favicon-dark.svg`, `favicon-32.png`, `apple-touch-icon.png` | Fixed favicons and icons |
+| `favicon.ico` | 16, 32 and 48 px, for browsers without SVG favicons (Chrome on Android) |
+| `favicon-light.svg`, `favicon-dark.svg`, `favicon-32.png`, `favicon-192.png`, `apple-touch-icon.png` | Fixed favicons and icons |
 
 The `-dark` files are for dark backgrounds: the body is a lighter indigo.
 
