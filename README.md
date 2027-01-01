@@ -1,6 +1,12 @@
-# 🎧 ivacore
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Kimitea/ivacore/main/docs/assets/ivacore-logo-dark.svg">
+    <img alt="ivacore" src="https://raw.githubusercontent.com/Kimitea/ivacore/main/docs/assets/ivacore-logo-light.svg" width="320">
+  </picture>
+</h1>
 
-[日本語](https://github.com/Kimitea/ivacore/blob/main/docs/ja/README.md)
+[日本語](https://github.com/Kimitea/ivacore/blob/main/docs/ja/README.md) ·
+[Listening samples](https://kimitea.github.io/ivacore/samples/)
 
 Blind source separation by independent vector analysis (IVA): from an M-microphone recording,
 recover the speech of up to M speakers without training data or knowledge of the room.
@@ -102,7 +108,8 @@ AuxIVA here uses the same 8192-sample STFT as the others; its figures with 4096 
 intervals, run times, online results and limits of the comparison are in
 [docs/evaluation.md](https://github.com/Kimitea/ivacore/blob/main/docs/evaluation.md).
 
-**[Listening samples](https://github.com/Kimitea/ivacore/blob/main/docs/samples/README.md)**
+**[Listening samples](https://kimitea.github.io/ivacore/samples/)**: play the mixtures and the outputs of each
+method in the browser (also [as a table of links](https://github.com/Kimitea/ivacore/blob/main/docs/samples/README.md)).
 
 ## ⚠️ Limitations
 - No more sources than microphones. The number of sources is estimated only with `drop_weak` (right

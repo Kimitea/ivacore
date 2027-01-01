@@ -22,6 +22,7 @@ Added
 - `ivacore.estimate_noise` (noise floor and SNR of a recording, steady tones), `n_noise` /
   `--noise-outputs` (drop strong point-noise outputs), `--noise-info`.
 - Usage guide: which of standard IVA, `n_src`, `drop_weak` and `n_noise` to use (docs/usage.md).
+- Logo and favicon (docs/assets). The README links the listening page on GitHub Pages.
 
 ## 0.1.0.dev0
 First release: batch and block-online IVA/ISS methods, Rust core and NumPy reference, PyTorch version,
