@@ -12,6 +12,14 @@ recover the speech of up to M speakers without training data or knowledge of the
 
 Not released yet: there is no package on PyPI.
 
+## 🆕 Version
+**0.2.0.dev0** ([all changes](https://github.com/Kimitea/ivacore/blob/main/CHANGELOG.md))
+- ⚠️ **Command line: the sources are now counted by default.** `ivacore mix.wav` writes only the outputs that
+  look like sources, so the number of files depends on the recording. `--no-drop-weak` brings back one file per
+  channel; `--sources`, `--noise-outputs` and `--online` keep a fixed count. The library's defaults do not change.
+- New: `drop_weak=True` (unknown number of sources), noise estimate `estimate_noise` and `n_noise`.
+- Guide on which mode to use: [docs/usage.md](https://github.com/Kimitea/ivacore/blob/main/docs/usage.md#-which-mode-to-use).
+
 ## 📦 Install
 
 ### Command line tool only (no Python, no Rust)
@@ -29,7 +37,7 @@ The script checks the SHA-256 sum and installs `~/.local/bin/ivacore`. If `~/.lo
 To uninstall, delete `~/.local/bin/ivacore`.
 
 ```sh
-ivacore mix.wav          # writes mix_1.wav, mix_2.wav, ...
+ivacore mix.wav          # writes mix_1.wav, mix_2.wav, ... (as many as it finds sources)
 ```
 Supported audio formats:
 [docs/usage.md](https://github.com/Kimitea/ivacore/blob/main/docs/usage.md#-audio-formats).
@@ -52,11 +60,13 @@ import ivacore
 
 y = ivacore.separate(x, fs)          # x: (samples, M) -> y: (samples, M)
 y = ivacore.separate(x, fs, n_src=2) # more microphones than speakers -> y: (samples, 2)
+y = ivacore.separate(x, fs, drop_weak=True)  # unknown number: y: (samples, n), 1 <= n <= min(M, 6)
 ```
 
 ```sh
-ivacore mix.wav out                  # writes out_1.wav, out_2.wav, ...
+ivacore mix.wav out                  # writes out_1.wav, out_2.wav, ... (the sources it finds)
 ivacore mix.wav                      # same, named after the input: mix_1.wav, mix_2.wav, ...
+ivacore mix.wav --no-drop-weak       # one file per channel, as before 0.2
 ```
 
 Online processing, PyTorch, the STFT-domain functions and all options: [docs/usage.md](https://github.com/Kimitea/ivacore/blob/main/docs/usage.md).
@@ -95,8 +105,9 @@ intervals, run times, online results and limits of the comparison are in
 **[Listening samples](https://github.com/Kimitea/ivacore/blob/main/docs/samples/README.md)**
 
 ## ⚠️ Limitations
-- No more sources than microphones. The number of sources is not estimated. No noise suppression, no
-  moving sources.
+- No more sources than microphones. The number of sources is estimated only with `drop_weak` (right
+  about 70% of the time; worse with 3 or more talkers, intermittent talkers and white noise at 10 dB SNR or
+  below). No noise suppression, no moving sources.
 - With noise (SNR 20 dB) and 3 or 4 speakers, `ss-band-tvg-fast` was worse than `tvg-iss`; use the
   default there.
 - Evaluated at 16 kHz. At 10 dB SNR the band-wise refinement gave almost no gain.

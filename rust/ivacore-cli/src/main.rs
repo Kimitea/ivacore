@@ -3,8 +3,8 @@
 use std::process::ExitCode;
 
 use ivacore_core::{
-    estimate_noise, separate_dropping, EstimateOptions, Method, Mode, OnlineConfig,
-    OnlineSeparator, Startup, Stft, StftConfig,
+    estimate_noise, separate_counting, separate_dropping, EstimateOptions, Method, Mode,
+    OnlineConfig, OnlineSeparator, Startup, Stft, StftConfig,
 };
 
 const VERSION: &str = match option_env!("IVACORE_VERSION") {
@@ -17,10 +17,12 @@ const METHODS: [&str; 7] =
 
 const USAGE: &str =
     "usage: ivacore [-h] [--version] [--method METHOD] [--sources SOURCES] [--online]
-               [--no-normalize] [--noise-outputs N] [--noise-info] [--backend {auto,rust}]
+               [--no-normalize] [--noise-outputs N] [--drop-weak | --no-drop-weak] [--noise-info] [--backend {auto,rust}]
                input [prefix]";
 
-const HELP: &str = "Separate an M-channel recording into M sources, or fewer (--sources).
+const HELP: &str =
+    "Separate an M-channel recording into its sources: by default the sources are counted
+(--no-drop-weak: one per channel; --sources: a given number).
 
 positional arguments:
   input                 WAV file (16/24/32-bit integer or 32-bit float PCM), at least 2 channels
@@ -38,6 +40,12 @@ options:
   --noise-outputs N     estimate N more outputs than sources and drop the N that look least like
                         speech (for strong point noise; needs sources + N <= channels; not with
                         --online)
+  --drop-weak, --no-drop-weak
+                        separate into more outputs than sources and keep only those that look like
+                        sources (weak outputs, copies and steady noise are dropped); the number of
+                        files written then depends on the recording. On by default, unless
+                        --sources, --noise-outputs or --online is given; --no-drop-weak writes one
+                        file per channel as before
   --noise-info          print the estimated SNR of the recording to stderr (changes no output)
   --backend {auto,rust} accepted for compatibility with the Python command; this binary always
                         uses the Rust implementation";
@@ -51,6 +59,7 @@ struct Args {
     online: bool,
     normalize: bool,
     noise_outputs: usize,
+    drop_weak: Option<bool>,
     noise_info: bool,
 }
 
@@ -64,6 +73,7 @@ fn parse(argv: &[String]) -> Result<Parsed, String> {
     let mut method = "ss-band-tvg".to_string();
     let (mut sources, mut online, mut normalize) = (None, false, true);
     let (mut noise_outputs, mut noise_info) = (0usize, false);
+    let mut drop_weak = None;
     let mut pos: Vec<String> = Vec::new();
     let mut it = argv.iter();
     while let Some(a) = it.next() {
@@ -99,6 +109,8 @@ fn parse(argv: &[String]) -> Result<Parsed, String> {
             "--online" => online = true,
             "--no-normalize" => normalize = false,
             "--noise-info" => noise_info = true,
+            "--drop-weak" => drop_weak = Some(true),
+            "--no-drop-weak" => drop_weak = Some(false),
             "--noise-outputs" => {
                 let v = value("--noise-outputs")?;
                 noise_outputs = v.parse::<usize>().map_err(|_| {
@@ -126,6 +138,7 @@ fn parse(argv: &[String]) -> Result<Parsed, String> {
                 online,
                 normalize,
                 noise_outputs,
+                drop_weak,
                 noise_info,
             }))
         }
@@ -212,6 +225,13 @@ fn run(a: &Args) -> Result<(), String> {
             format!("--noise-outputs must be between 0 and {}", channels - n_src)
         });
     }
+    let fixed_count = a.online || a.noise_outputs > 0 || a.sources.is_some();
+    if a.drop_weak == Some(true) && fixed_count {
+        return Err(
+            "--drop-weak cannot be combined with --online, --sources or --noise-outputs".into()
+        );
+    }
+    let drop_weak = a.drop_weak.unwrap_or(!fixed_count);
     if a.noise_info {
         let (spec, d) = Stft::new(cfg).forward(&x, channels);
         eprintln!(
@@ -222,6 +242,7 @@ fn run(a: &Args) -> Result<(), String> {
             }
         );
     }
+    let mut n_out = n_src;
     let y = if a.online {
         let frames = |s: f64| ((s * f64::from(fs) / cfg.hop as f64) as usize).max(1);
         let mut s = OnlineSeparator::new(OnlineConfig {
@@ -239,13 +260,18 @@ fn run(a: &Args) -> Result<(), String> {
         let mut y = s.process(&x).map_err(|e| e.to_string())?;
         y.extend(s.flush().map_err(|e| e.to_string())?);
         y
+    } else if drop_weak {
+        let o = EstimateOptions { method, n_iter: None, normalize: a.normalize, sources: None };
+        let (y, kept) = separate_counting(&x, channels, cfg, o).map_err(|e| e.to_string())?;
+        n_out = kept;
+        y
     } else {
         let o =
             EstimateOptions { method, n_iter: None, normalize: a.normalize, sources: Some(n_src) };
         separate_dropping(&x, channels, cfg, o, a.noise_outputs).map_err(|e| e.to_string())?
     };
-    for k in 0..n_src {
-        write_wav(&format!("{}_{}.wav", a.prefix, k + 1), &y, n_src, k, fs)?;
+    for k in 0..n_out {
+        write_wav(&format!("{}_{}.wav", a.prefix, k + 1), &y, n_out, k, fs)?;
     }
     Ok(())
 }
@@ -295,6 +321,7 @@ mod tests {
                 online: true,
                 normalize: true,
                 noise_outputs: 0,
+                drop_weak: None,
                 noise_info: false
             }
         );
