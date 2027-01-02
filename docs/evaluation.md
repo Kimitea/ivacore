@@ -1,6 +1,6 @@
 # 📊 Separation results
 
-[Listening samples](samples/README.md)
+[Listening samples](samples/README.md) | [Reproducing these results](reproduce-evaluation.md)
 
 Measured 2026-12-20/21. All values are improvements over microphone 0 of the mixture, averaged over speakers.
 References are the reverberant source images at microphone 0.
