@@ -5,9 +5,12 @@ use realfft::{ComplexToReal, RealFftPlanner, RealToComplex};
 
 use crate::{Dims, Error, C64};
 
+/// Window length and hop, in samples (Hann window). The default (8192, 2048) suits 16 kHz.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct StftConfig {
+    /// Window and FFT length (even).
     pub nfft: usize,
+    /// Hop between frames; divides `nfft`, at most `nfft / 2`.
     pub hop: usize,
 }
 
@@ -18,6 +21,7 @@ impl Default for StftConfig {
 }
 
 impl StftConfig {
+    /// Checked constructor.
     pub fn new(nfft: usize, hop: usize) -> Result<Self, Error> {
         if nfft < 4
             || !nfft.is_multiple_of(2)
@@ -29,6 +33,7 @@ impl StftConfig {
         }
         Ok(StftConfig { nfft, hop })
     }
+    /// Frequency bins: `nfft / 2 + 1`.
     pub fn freqs(&self) -> usize {
         self.nfft / 2 + 1
     }
@@ -36,7 +41,9 @@ impl StftConfig {
 
 /// FFT plans and window for one configuration.
 pub struct Stft {
+    /// The configuration.
     pub config: StftConfig,
+    /// The analysis window (periodic Hann).
     pub window: Vec<f64>,
     sum: f64,
     fft: Arc<dyn RealToComplex<f64>>,
@@ -44,6 +51,7 @@ pub struct Stft {
 }
 
 impl Stft {
+    /// Plans for `config`.
     pub fn new(config: StftConfig) -> Self {
         let n = config.nfft;
         let window: Vec<f64> = (0..n)

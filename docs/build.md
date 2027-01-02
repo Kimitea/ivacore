@@ -23,8 +23,8 @@ To install only the command line tool in its own environment: `uv tool install "
 `make dist` cross-compiles with [zig](https://ziglang.org), fetched automatically, so either machine
 type can build both and no Docker is needed. The wheels are `manylinux2014` (glibc 2.17 or later) and
 use Python's stable ABI, so one wheel per machine type covers Python 3.10 and later. They are in the
-form PyPI accepts; nothing has been uploaded. Wheels for macOS, Windows and musl-based Linux are not
-built here.
+form PyPI accepts; nothing has been uploaded. Wheels for macOS and Windows are built by the release
+workflow (below); musl-based Linux has none.
 
 ## 🐧 Debian / Ubuntu package
 ```sh
@@ -49,3 +49,27 @@ sh install.sh --from dist                                                       
 The package `ivacore-cli` conflicts with the Python package `ivacore` because both provide `/usr/bin/ivacore`.
 Nothing has been uploaded: `install.sh` without `--from` downloads from the GitHub release page and works only
 once a release with these files exists.
+
+## 🚀 Releasing
+`.github/workflows/release.yml` builds and tests everything a release publishes: wheels for Linux
+(x86_64, aarch64; manylinux2014), macOS (universal2) and Windows (x86_64), the source
+distribution, the static command with `install.sh`, and a `cargo publish --dry-run` of
+`ivacore-core`. Each wheel is installed on its own (no package index) with Python 3.10 and 3.13
+and checked by `tools/smoke_test.py`. Run by hand (Actions > release > Run workflow) it stops
+there and publishes nothing.
+
+A pushed tag `vX.Y.Z` also publishes: PyPI, then crates.io and a GitHub release with the command
+files and the CHANGELOG section as notes. Steps:
+
+1. Set the version without `.devN` in `pyproject.toml`, `src/ivacore/__init__.py` and
+   `rust/Cargo.toml`, and replace "(unreleased)" in CHANGELOG.md by the date. In the README, replace
+   "Not released yet" by the `pip install ivacore` line. `python tools/check_release.py --tag vX.Y.Z`
+   must pass.
+2. Merge that, then tag the merge commit: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+
+Once, before the first release:
+- PyPI: add a trusted publisher for the project `ivacore` (owner `Kimitea`, repository `ivacore`,
+  workflow `release.yml`, environment `pypi`). No token is stored.
+- crates.io: make an API token with the publish scope and store it as the repository secret
+  `CARGO_REGISTRY_TOKEN` (used in the environment `crates-io`).
+

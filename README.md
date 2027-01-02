@@ -36,8 +36,9 @@ Not released yet: there is no package on PyPI.
 
 ### Command line tool only (no Python, no Rust)
 A single static binary for Linux (x86_64 and aarch64) that separates a multichannel WAV file.
-The files are on the
-[Releases page](https://github.com/Kimitea/ivacore/releases).
+The files will be on the
+[Releases page](https://github.com/Kimitea/ivacore/releases) from the first release on; until then the
+line below does not work, and `make cli` builds them ([docs/build.md](https://github.com/Kimitea/ivacore/blob/main/docs/build.md)).
 
 ```sh
 curl -fsSL https://github.com/Kimitea/ivacore/releases/latest/download/install.sh | sh

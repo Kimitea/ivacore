@@ -4,12 +4,16 @@ use crate::{Dims, C32};
 const FLOOR: f32 = 1e-10;
 const LANES: usize = 8;
 
+/// Source model of the ISS sweeps and of AuxIVA.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Model {
+    /// Time-varying Gaussian: one variance per frame, shared by all bins.
     Tvg,
+    /// Spherical Laplace.
     Laplace,
 }
 
+/// `freqs` identity matrices of size `m`: the filters that leave the input unchanged.
 pub fn identity(freqs: usize, m: usize) -> Vec<C32> {
     let mut w = vec![C32::new(0.0, 0.0); freqs * m * m];
     for f in 0..freqs {

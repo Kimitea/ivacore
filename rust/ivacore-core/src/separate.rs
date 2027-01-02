@@ -9,14 +9,22 @@ use crate::{ip, Dims, Error, C32, C64};
 const MIN_FRAMES: usize = 4;
 const LEVELS: [usize; 3] = [16, 64, 256];
 
+/// Estimation method; `"ss-band-tvg"` and the other Python names parse into it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Method {
+    /// `ss-band-tvg` (default): subband splitting, then band-wise refinement.
     SsBandTvg,
+    /// `ss-band-tvg-fast`: the same with fewer subband sweeps.
     SsBandTvgFast,
+    /// `tvg-band`: TVG-ISS, then band-wise refinement.
     TvgBand,
+    /// `ss-tvg`: subband splitting with TVG-ISS.
     SsTvg,
+    /// `tvg-iss`: ISS with the time-varying Gaussian model.
     TvgIss,
+    /// `laplace-iss`: ISS with the Laplace model.
     LaplaceIss,
+    /// `auxiva`: AuxIVA with iterative projection.
     AuxIva,
 }
 
@@ -36,8 +44,10 @@ impl std::str::FromStr for Method {
     }
 }
 
+/// Options of [`estimate`] and [`separate`].
 #[derive(Clone, Copy, Debug)]
 pub struct EstimateOptions {
+    /// Estimation method.
     pub method: Method,
     /// Sweeps of the main stage; None for the default of the method.
     pub n_iter: Option<usize>,

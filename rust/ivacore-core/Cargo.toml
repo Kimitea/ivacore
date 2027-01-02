@@ -4,7 +4,13 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-publish.workspace = true
+publish = true
+description = "Blind source separation by independent vector analysis (AuxIVA, ISS, subband splitting, band-wise refinement), batch and block-online"
+repository = "https://github.com/Kimitea/ivacore"
+documentation = "https://docs.rs/ivacore-core"
+readme = "README.md"
+keywords = ["audio", "source-separation", "iva", "speech", "dsp"]
+categories = ["multimedia::audio", "science"]
 
 [dependencies]
 num-complex = "0.4.6"

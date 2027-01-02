@@ -12,11 +12,16 @@ const PROMINENCE_DB: f64 = 8.0;
 pub struct NoiseEstimate {
     /// Noise power per channel and bin, `[freq]`.
     pub sigma2: Vec<f64>,
+    /// `10 log10((P - noise) / noise)`, with `P` the mean `|X|^2` over everything.
     pub snr_db: f64,
+    /// Bins that hold a steady narrow-band component (mains hum and the like).
     pub tone_bins: usize,
+    /// Share of the long-term power spectrum in those bins.
     pub tone_fraction: f64,
 }
 
+/// Frames per block of the noise estimate: `max(12, 3 * channels)`. [`estimate_noise`] needs at
+/// least two blocks.
 pub fn block_length(channels: usize) -> usize {
     12.max(3 * channels)
 }

@@ -178,7 +178,9 @@ def apply_gains(W, X, g):
 def project_back(W, X, backend=None, per_output=False):
     """Images of the M outputs at microphone 0: (freqs, M, frames).
 
-    The gains are fitted on X itself; see output_gains for per_output.
+    The gains are fitted on X itself, all outputs jointly (for an invertible W, the first row of
+    inv(W)). per_output=True fits every output on its own, as pyroomacoustics.bss.projection_back
+    does; this loses some quality when the outputs are correlated within a bin.
     """
     if _backend.resolve(backend) == "rust":
         return _backend.core.project_back(np.asarray(W, dtype=np.complex64),

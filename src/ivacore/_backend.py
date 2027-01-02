@@ -11,6 +11,7 @@ _current = "auto"
 
 
 def available_backends():
+    """The backends that can be used here: ("numpy",) or ("numpy", "rust")."""
     return ("numpy",) if core is None else ("numpy", "rust")
 
 
@@ -35,6 +36,7 @@ def set_backend(name):
 
 
 def get_backend():
+    """The backend that calls without backend= use: "numpy" or "rust"."""
     return resolve()
 
 
