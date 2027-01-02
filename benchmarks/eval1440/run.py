@@ -18,8 +18,8 @@ import time
 
 import numpy as np
 
-from .datasets import FS, N, DataRoot
-from .scenes import KS, N_MIX, ROOMS, SNRS, Scenes, all_keys, mixture, room_name
+from .datasets import FS, DataRoot, N
+from .scenes import KS, N_MIX, ROOMS, Scenes, all_keys, mixture, room_name
 
 # the scenes of --smoke: two rooms, two speakers, no noise, two mixtures each
 SMOKE_ROOMS = (1, 7)
@@ -30,9 +30,10 @@ def mix_sha256(mix):
 
 
 def run_method(name, f, X, back, refs, rec):
+    import pyroomacoustics as pra
+
     from .methods import joint_pb
     from .metrics import metrics
-    import pyroomacoustics as pra
     t = time.perf_counter()
     try:
         Y = f()
@@ -43,12 +44,13 @@ def run_method(name, f, X, back, refs, rec):
         if name in ("auxiva", "ilrma"):        # pyroomacoustics' own projection back, for reference
             c = pra.bss.projection_back(Y.transpose(2, 0, 1), X[:, 0].T)
             rec["m"][name + " (own projection)"] = metrics(back(Y * c.conj()[:, :, None]), refs)
-    except Exception as e:                                                        # keep going, record the failure
-        rec["m"][name] = dict(error=f"{type(e).__name__}: {e}"[:200])
+    except Exception as e:  # noqa: BLE001  keep going, record the failure
+        rec["m"][name] = {"error": f"{type(e).__name__}: {e}"[:200]}
 
 
 def evaluate(scenes, key, stft_cfg, stft_cfg_4096, methods=None):
     import ivacore
+
     from .methods import estimators, joint_pb
     from .metrics import metrics
     r, K, snr, i = key
@@ -61,8 +63,8 @@ def evaluate(scenes, key, stft_cfg, stft_cfg_4096, methods=None):
         return ivacore.istft(Y, stft_cfg, length=N).T
 
     base = metrics(np.tile(mix[0], (K, 1)), refs)
-    rec = dict(key=list(key), ds=ROOMS[r][0], rt=ROOMS[r][1], K=K, snr=snr, i=i, input=base, m={}, t={},
-               mix_sha256=mix_sha256(mix), scene=info)
+    rec = {"key": list(key), "ds": ROOMS[r][0], "rt": ROOMS[r][1], "K": K, "snr": snr, "i": i, "input": base,
+           "m": {}, "t": {}, "mix_sha256": mix_sha256(mix), "scene": info}
     for name, f in estimators(X).items():
         if methods is None or name in methods:
             run_method(name, f, X, back, refs, rec)
@@ -75,8 +77,8 @@ def evaluate(scenes, key, stft_cfg, stft_cfg_4096, methods=None):
             Z = joint_pb(estimators(X4)["auxiva"](), X4[:, 0])
             rec["t"][name] = time.perf_counter() - t
             rec["m"][name] = metrics(ivacore.istft(Z, stft_cfg_4096, length=N).T, refs)
-        except Exception as e:
-            rec["m"][name] = dict(error=f"{type(e).__name__}: {e}"[:200])
+        except Exception as e:  # noqa: BLE001
+            rec["m"][name] = {"error": f"{type(e).__name__}: {e}"[:200]}
     return rec
 
 
@@ -109,7 +111,8 @@ def main(argv=None):
         keys = [k for k in keys if k not in skipped]
     done = set()
     if os.path.exists(a.out):
-        done = {tuple(json.loads(l)["key"]) for l in open(a.out)}
+        with open(a.out) as fd:
+            done = {tuple(json.loads(l)["key"]) for l in fd}
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     scenes = Scenes(data)
     cfg = ivacore.STFTConfig.for_sample_rate(FS)

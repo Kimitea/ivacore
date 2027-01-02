@@ -35,9 +35,10 @@ def sha256(path):
 def used_files(root):
     """relative paths of every source file the 1440 mixtures read"""
     files = set()
-    for l in gzip.open(MANIFEST, "rt"):
-        for fs in json.loads(l)["files"].values():
-            files.update("LibriSpeech/test-clean/" + f for f in fs)
+    with gzip.open(MANIFEST, "rt") as fm:
+        for l in fm:
+            for fs in json.loads(l)["files"].values():
+                files.update("LibriSpeech/test-clean/" + f for f in fs)
     for rt in MIRD_RT:
         for f in glob.glob(str(DataRoot(root).mird(rt)) + "/*.mat"):
             files.add(os.path.relpath(f, root))
@@ -59,11 +60,13 @@ def main(argv=None):
         for n, rel in enumerate(used_files(root)):
             p = root / rel
             if p.exists():
-                listing[rel] = dict(size=p.stat().st_size, sha256=sha256(p))
-        json.dump(listing, open(LISTING, "w"), indent=0, sort_keys=True)
+                listing[rel] = {"size": p.stat().st_size, "sha256": sha256(p)}
+        with open(LISTING, "w") as fo:
+            json.dump(listing, fo, indent=0, sort_keys=True)
         print("wrote", LISTING, len(listing), "files")
         return 0
-    listing = json.load(open(LISTING))
+    with open(LISTING) as fl:
+        listing = json.load(fl)
     data = DataRoot(root)
     problems, missing_optional = [], 0
     spk = len(os.listdir(data.librispeech)) if data.librispeech.is_dir() else 0
@@ -91,7 +94,7 @@ def main(argv=None):
             ok += 1
     print(f"{ok} files match, {bad} differ, {len([q for q in problems if q.startswith('missing')])} missing")
     if missing_optional:
-        print(f"note: dEchorate/dechorate_rir_processed.hdf5 is absent; the 360 dEchorate mixtures will be skipped")
+        print("note: dEchorate/dechorate_rir_processed.hdf5 is absent; the 360 dEchorate mixtures will be skipped")
     for q in problems:
         print("PROBLEM:", q)
     print("OK" if not problems else "NOT OK")

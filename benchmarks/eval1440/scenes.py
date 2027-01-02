@@ -65,7 +65,7 @@ class Scenes:
     def mird(self, rt, dist, ang):
         k = (rt, dist, ang)
         if k not in self._mird:
-            f = glob.glob("%s/*_%dm_%03d.mat" % (self.data.mird(rt), dist, ang))[0]
+            f = glob.glob(f"{self.data.mird(rt)}/*_{dist}m_{ang:03d}.mat")[0]
             h = sio.loadmat(f)["impulse_response"][:48000]
             self._mird[k] = resample_poly(h, 1, 3, axis=0).T[list(ORDER)]
         return self._mird[k]
@@ -121,7 +121,7 @@ class Scenes:
         rng = np.random.default_rng([SEED, r, K, i])
         names = list(rng.choice(self.speakers, K, replace=False))
         spk = [self.speech(s) for s in names]
-        info = dict(speakers=[str(s) for s in names])
+        info = {"speakers": [str(s) for s in names]}
         if ds == "sim":
             return self.simulate(rng, rt, K, spk)[:, :K], info
         if ds == "dech":
@@ -134,7 +134,7 @@ class Scenes:
         else:
             angs = self.angles(rng, K)
             hs = [self.mird(rt, 1 if ds == "mird1m" else 2, a)[:K] for a in angs]
-            info.update(angles=angs)
+            info["angles"] = angs
         return np.stack([np.stack([fftconvolve(spk[k], hs[k][m])[:N] for m in range(K)]) for k in range(K)]), info
 
 

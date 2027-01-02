@@ -35,5 +35,5 @@ def metrics(y, refs):
     p = max(itertools.permutations(range(K)), key=lambda p: sum(S[p[k], k] for k in range(K)))
     y = y[list(p)]
     sdr, sir, _ = fbe.bss_eval_sources(refs, y, compute_permutation=False, load_diag=1e-10)
-    return dict(sisdr=float(np.mean([sisdr(y[k], refs[k]) for k in range(K)])), sdr=float(np.mean(sdr)),
-                sir=float(np.mean(sir)), stoi=float(np.mean([stoi(refs[k], y[k], FS) for k in range(K)])))
+    return {"sisdr": float(np.mean([sisdr(y[k], refs[k]) for k in range(K)])), "sdr": float(np.mean(sdr)),
+            "sir": float(np.mean(sir)), "stoi": float(np.mean([stoi(refs[k], y[k], FS) for k in range(K)]))}

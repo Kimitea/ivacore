@@ -43,8 +43,9 @@ def iter_records(scenes, keys):
         info = dict(info)
         info["files"] = {s: [os.path.relpath(f, scenes.data.librispeech) for f in scenes.speech_files(s)] for s in info["speakers"]}
         mix = mixture(imgs, snr, [r, K, i])
-        yield dict(key=list(key), room=room_name(r), K=K, snr=snr, i=i, rng_seed=[156, r, K, i], noise_seed=[r, K, i],
-                   **info, mix_sha256=sha(mix), mix_rms=float(np.sqrt(np.mean(mix ** 2))))
+        yield {"key": list(key), "room": room_name(r), "K": K, "snr": snr, "i": i, "rng_seed": [156, r, K, i],
+               "noise_seed": [r, K, i], **info, "mix_sha256": sha(mix),
+               "mix_rms": float(np.sqrt(np.mean(mix ** 2)))}
 
 
 def main(argv=None):
@@ -72,11 +73,12 @@ def main(argv=None):
                     print(n, "of", len(keys), flush=True)
         print("wrote", a.out)
         return
-    ref = {tuple(json.loads(l)["key"]): json.loads(l) for l in gzip.open(a.manifest, "rt")}
+    with gzip.open(a.manifest, "rt") as fm:
+        ref = {tuple(r["key"]): r for r in map(json.loads, fm)}
     keys = sorted(keys, key=lambda k: (k[0], k[1], k[3], -1 if k[2] is None else k[2]))
     if a.limit:
         keys = keys[:a.limit]
-    bad, counts = [], dict(identical=0, close=0, DIFFERENT=0)
+    bad, counts = [], {"identical": 0, "close": 0, "DIFFERENT": 0}
     for rec in iter_records(scenes, keys):
         o = ref[tuple(rec["key"])]
         same_draw = all(rec.get(k) == o.get(k) for k in ("speakers", "files", "angles", "array", "mics", "sources"))

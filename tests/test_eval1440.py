@@ -13,16 +13,18 @@ pytest.importorskip("soundfile")
 
 ROOT = pathlib.Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT))
-from benchmarks.eval1440 import report, scenes  # noqa: E402
+from benchmarks.eval1440 import report, scenes
 
 PKG = ROOT / "benchmarks" / "eval1440"
 
 
 def test_manifest_covers_the_1440_mixtures():
-    recs = [json.loads(l) for l in gzip.open(PKG / "manifest.jsonl.gz", "rt")]
+    with gzip.open(PKG / "manifest.jsonl.gz", "rt") as f:
+        recs = [json.loads(l) for l in f]
     assert len(recs) == 1440
     assert {tuple(r["key"]) for r in recs} == set(scenes.all_keys())
-    listing = json.load(open(PKG / "data_files.json"))
+    with open(PKG / "data_files.json") as f:
+        listing = json.load(f)
     for r in recs:
         for fs in r["files"].values():
             assert all("LibriSpeech/test-clean/" + f in listing for f in fs)
