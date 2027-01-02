@@ -72,6 +72,9 @@ jobs:
   consistency:
     needs: [test, torch, lowest-numpy]
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: write              # to show the table as a check of the commit
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -87,6 +90,24 @@ jobs:
           --run "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           > consistency.md
       - run: cat consistency.md >> "$GITHUB_STEP_SUMMARY"
+      - name: show the table as the check "consistency table" of the commit
+        # once per commit (not again for the push event of a pull request's branch); a pull
+        # request from a fork has no write access
+        if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          python - <<'EOF' > check.json
+          import json, os
+          table = open("consistency.md", encoding="utf-8").read()
+          print(json.dumps({"name": "consistency table", "head_sha": os.environ["SHA"],
+                            "status": "completed", "conclusion": "success",
+                            "output": {"title": "Differences between the implementations",
+                                       "summary": table}}))
+          EOF
+          gh api "repos/${{ github.repository }}/check-runs" --input check.json > /dev/null
       - uses: actions/upload-artifact@v4
         with:
           name: consistency-table
