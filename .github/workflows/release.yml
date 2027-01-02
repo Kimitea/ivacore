@@ -1,11 +1,16 @@
 # Builds everything a release publishes and tests it; publishes only for a pushed tag vX.Y.Z.
-# Started by hand (Actions > release > Run workflow) it is a dry run: nothing leaves GitHub.
+# Started by hand (Actions > release > Run workflow), or in a pull request that changes the release,
+# it is a dry run: nothing leaves GitHub.
 # The steps to make a release and the one-time setup are in docs/build.md ("Releasing").
 name: release
 on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+  # a change to the release itself is tried out (as a dry run) in its pull request
+  pull_request:
+    paths: [".github/workflows/release.yml", "tools/smoke_test.py", "tools/check_release.py",
+            "tools/build_cli.sh", "install.sh", "pyproject.toml", "rust/**/Cargo.toml"]
 permissions:
   contents: read
 
