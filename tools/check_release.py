@@ -3,6 +3,7 @@
     python tools/check_release.py              # the versions agree (a .devN version is allowed)
     python tools/check_release.py --tag v0.2.0 # ... and are exactly 0.2.0, ready to publish
     python tools/check_release.py --notes      # the CHANGELOG section of the current version
+    python tools/check_release.py --print-version
 
 The versions are in pyproject.toml, src/ivacore/__init__.py, rust/Cargo.toml (the Rust crates,
 without the .devN part) and the first heading of CHANGELOG.md.
@@ -34,6 +35,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--tag", help="the release tag, vX.Y.Z")
     p.add_argument("--notes", action="store_true")
+    p.add_argument("--print-version", action="store_true", help="print the version in pyproject.toml")
     a = p.parse_args()
     py = read("pyproject.toml", r'^version = "([^"]+)"')
     init = read("src/ivacore/__init__.py", r'^__version__ = "([^"]+)"')
@@ -41,6 +43,9 @@ def main():
     log, when, notes = changelog()
     if a.notes:
         print(notes)
+        return
+    if a.print_version:
+        print(py)
         return
     problems = []
     if init != py:

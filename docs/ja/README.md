@@ -12,13 +12,13 @@
 
 独立ベクトル分析（IVA）によるブラインド音源分離のライブラリです。M 本のマイクの録音から、学習データや部屋の
 情報なしに、最大 M 人の話者の声を取り出します。一括処理とブロックオンライン処理、Rust コアと NumPy 参照実装、
-任意の PyTorch 版、コマンドラインツールがあります。まだ公開前で、PyPI にはありません。
+任意の PyTorch 版、コマンドラインツールがあります。
 
 NumPy 版、Rust 版、コマンドライン、PyTorch 版は同じ出力を返します。その許容誤差を CI が毎回 Linux・macOS・Windows
 で確かめています（[一致表](../consistency.md)、英語）。
 
 ## 🆕 バージョン
-**0.2.0.dev0**（[変更履歴](../../CHANGELOG.md)、英語）
+**0.2.0**（[変更履歴](../../CHANGELOG.md)、英語）
 - ⚠️ **コマンドラインの既定が変わりました。** `ivacore mix.wav` は音源数を数え、音源らしい出力だけを書き出します。
   ファイル数は録音によって変わります。従来どおりチャンネル数ぶん出すには `--no-drop-weak`。`--sources`、
   `--noise-outputs`、`--online` を指定すると数えず、指定した数になります。ライブラリの既定は変わりません。
@@ -29,7 +29,7 @@ NumPy 版、Rust 版、コマンドライン、PyTorch 版は同じ出力を返�
 
 ### コマンドラインツールだけ入れる（Python も Rust も不要）
 Linux（x86_64 / aarch64）用の静的リンクされた実行ファイル 1 つで、多チャンネルの WAV を分離します。
-ファイルは最初のリリースから [Releases](https://github.com/Kimitea/ivacore/releases) に置きます。それまでは下の 1 行は動かず、`make cli` で作れます（[build.md](../build.md)、英語）。
+ファイルは [Releases](https://github.com/Kimitea/ivacore/releases) にあります。
 
 ```sh
 curl -fsSL https://github.com/Kimitea/ivacore/releases/latest/download/install.sh | sh
@@ -45,13 +45,15 @@ ivacore mix.wav          # mix_1.wav, mix_2.wav, ... を出力（見つけた音
 扱える音声形式は [usage.md](../usage.md#-audio-formats)（英語）にあります。
 
 ### Python パッケージ（ライブラリとコマンド）
-ソースからのビルドには Python 3.10 以降と [Rust ツールチェーン](https://rustup.rs)が必要です。
+Python 3.10 以降。Linux（x86_64・aarch64）、macOS、Windows 用の wheel があります。
 
 ```sh
-git clone https://github.com/Kimitea/ivacore.git
-cd ivacore
-pip install ".[io]"      # io: 音声ファイルの読み書き。Python 版コマンドに必要
+pip install "ivacore[io]"      # io: 音声ファイルの読み書き。Python 版コマンドに必要
+pip install ivacore            # ライブラリだけ
 ```
+
+ソースからビルドするには [Rust ツールチェーン](https://rustup.rs)が必要です:
+`git clone https://github.com/Kimitea/ivacore.git && cd ivacore && pip install ".[io]"`。
 
 その他のビルド方法（Debian パッケージなど）は `make help` と [../build.md](../build.md)（英語）を見てください。
 

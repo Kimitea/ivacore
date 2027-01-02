@@ -1,11 +1,14 @@
-# Builds everything a release publishes and tests it; publishes only for a pushed tag vX.Y.Z.
-# Started by hand (Actions > release > Run workflow), or in a pull request that changes the release,
-# it is a dry run: nothing leaves GitHub.
+# Builds everything a release publishes and tests it. It publishes only when a release pull request
+# has been merged: a push to main whose pyproject.toml has a final version (no .devN) that has no
+# tag vX.Y.Z yet. Then it uploads to PyPI and crates.io and makes the GitHub release, which also
+# creates the tag. Started by hand (Actions > release > Run workflow), or in a pull request that
+# changes the release, it is a dry run: nothing leaves GitHub.
 # The steps to make a release and the one-time setup are in docs/build.md ("Releasing").
 name: release
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
+    paths: ["pyproject.toml"]
   workflow_dispatch:
   # a change to the release itself is tried out (as a dry run) in its pull request
   pull_request:
@@ -15,14 +18,33 @@ permissions:
   contents: read
 
 jobs:
+  # publish = true only for a merged release pull request (see the top of this file)
   versions:
     runs-on: ubuntu-latest
+    outputs:
+      publish: ${{ steps.v.outputs.publish }}
+      tag: ${{ steps.v.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python tools/check_release.py ${{ github.ref_type == 'tag' && format('--tag {0}', github.ref_name) || '' }}
+      - id: v
+        run: |
+          version=$(python tools/check_release.py --print-version)
+          tag="v$version"
+          publish=false
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF" = refs/heads/main ] \
+              && [ "${version#*.dev}" = "$version" ] \
+              && ! git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null; then
+            publish=true
+            python tools/check_release.py --tag "$tag"
+          else
+            python tools/check_release.py
+          fi
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version $version, publish: $publish"
 
   # one abi3 wheel per platform covers Python 3.10 and later
   wheels:
@@ -121,11 +143,11 @@ jobs:
       - run: cargo publish --dry-run --locked -p ivacore-core
         working-directory: rust
 
-  # ---- publishing: only for a tag ----
+  # ---- publishing: only for a merged release pull request ----
 
   pypi:
-    if: github.ref_type == 'tag'
-    needs: [test-wheels, cli, crate]
+    if: needs.versions.outputs.publish == 'true'
+    needs: [versions, test-wheels, cli, crate]
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
@@ -143,8 +165,8 @@ jobs:
       - uses: pypa/gh-action-pypi-publish@release/v1
 
   crates-io:
-    if: github.ref_type == 'tag'
-    needs: pypi
+    if: needs.versions.outputs.publish == 'true'
+    needs: [versions, pypi]
     runs-on: ubuntu-latest
     environment: crates-io
     steps:
@@ -156,8 +178,8 @@ jobs:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
 
   github-release:
-    if: github.ref_type == 'tag'
-    needs: pypi
+    if: needs.versions.outputs.publish == 'true'
+    needs: [versions, pypi]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -168,6 +190,8 @@ jobs:
           name: cli
           path: dist
       - run: python3 tools/check_release.py --notes > notes.md
-      - run: gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --notes-file notes.md
+      # creates the tag on the merged commit as well
+      - run: gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "$TAG" --notes-file notes.md
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.versions.outputs.tag }}
