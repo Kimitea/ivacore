@@ -23,6 +23,14 @@ PROMINENCE_DB = 8.0    # tone detector: bin power over the median of its neighbo
 
 
 class NoiseEstimate(NamedTuple):
+    """Result of estimate_noise.
+
+    sigma2: (freqs,) noise power per channel and bin, in the units of |X|^2.
+    snr_db: 10 log10((P - noise) / noise), P = mean |X|^2 over everything.
+    tone_bins: bins holding a steady narrow-band component (mains hum etc.).
+    tone_fraction: share of the long-term power spectrum in those bins.
+    """
+
     sigma2: np.ndarray       # (freqs,) noise power per channel and bin, in the units of |X|^2
     snr_db: float            # 10 log10((P - noise) / noise), P = mean |X|^2 over everything
     tone_bins: int           # bins holding a steady narrow-band component (mains hum etc.)

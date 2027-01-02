@@ -4,7 +4,20 @@
 //! The NumPy package is the reference implementation; every function here mirrors one there.
 //! Arrays are flat and row-major: an STFT `x` is `[freq][channel][frame]`, a filter bank `w` is
 //! `[freq][output][channel]`.
+//!
+//! ```
+//! use ivacore_core::{separate, EstimateOptions, StftConfig};
+//!
+//! // x: interleaved samples [sample][channel] of a 2-channel recording at 16 kHz
+//! let x: Vec<f64> = (0..2 * 32000).map(|i| ((i * 7919) % 1000) as f64 / 1000.0 - 0.5).collect();
+//! let y = separate(&x, 2, StftConfig::default(), EstimateOptions::default()).unwrap();
+//! assert_eq!(y.len(), x.len()); // [sample][source]: each source's image at microphone 0
+//! ```
+//!
+//! The tests compare every function with the NumPy version:
+//! [consistency table](https://github.com/Kimitea/ivacore/blob/main/docs/consistency.md).
 #![forbid(unsafe_code)]
+#![warn(missing_docs)]
 
 mod count;
 mod ip;
@@ -29,21 +42,28 @@ pub use separate::{
 };
 pub use stft::{Stft, StftConfig};
 
+/// Single precision complex number (filters).
 pub type C32 = Complex<f32>;
+/// Double precision complex number (STFT arrays).
 pub type C64 = Complex<f64>;
 
 /// Size of an STFT array.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Dims {
+    /// Frequency bins (`nfft / 2 + 1`).
     pub freqs: usize,
+    /// Channels of the array (microphones, or outputs after separation).
     pub channels: usize,
+    /// STFT frames.
     pub frames: usize,
 }
 
 impl Dims {
+    /// Number of elements: `freqs * channels * frames`.
     pub fn len(&self) -> usize {
         self.freqs * self.channels * self.frames
     }
+    /// True when any dimension is 0.
     pub fn is_empty(&self) -> bool {
         self.len() == 0
     }

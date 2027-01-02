@@ -29,7 +29,7 @@ NumPy 版、Rust 版、コマンドライン、PyTorch 版は同じ出力を返�
 
 ### コマンドラインツールだけ入れる（Python も Rust も不要）
 Linux（x86_64 / aarch64）用の静的リンクされた実行ファイル 1 つで、多チャンネルの WAV を分離します。
-ファイルは [Releases](https://github.com/Kimitea/ivacore/releases) にあります。
+ファイルは最初のリリースから [Releases](https://github.com/Kimitea/ivacore/releases) に置きます。それまでは下の 1 行は動かず、`make cli` で作れます（[build.md](../build.md)、英語）。
 
 ```sh
 curl -fsSL https://github.com/Kimitea/ivacore/releases/latest/download/install.sh | sh

@@ -3,27 +3,42 @@ use crate::separate::{apply_gains, estimate, output_gains, EstimateOptions, Meth
 use crate::stft::{Stft, StftConfig};
 use crate::{Dims, Error, C32, C64};
 
+/// Which filter an output frame is computed with.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Mode {
+    /// The filter estimated before the frame arrived.
     Causal,
+    /// Each block is held back and filtered with the filter re-estimated including it.
     Lookahead,
 }
 
+/// What is output before the first estimate.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Startup {
+    /// Nothing; the first block is output after the first estimate, filtered retroactively.
     Delayed,
+    /// Microphone 0 on every output.
     Passthrough,
 }
 
+/// Settings of an [`OnlineSeparator`]; times are in STFT frames.
 #[derive(Clone, Copy, Debug)]
 pub struct OnlineConfig {
+    /// Estimation method.
     pub method: Method,
+    /// STFT of the stream.
     pub stft: StftConfig,
+    /// Frames before the first estimate.
     pub start_frames: usize,
+    /// Frames between estimates.
     pub update_frames: usize,
+    /// Frames the estimate is made from (the most recent ones).
     pub buffer_frames: usize,
+    /// See [`Mode`].
     pub mode: Mode,
+    /// See [`Startup`].
     pub startup: Startup,
+    /// Rescale the outputs after every iteration of the estimate.
     pub normalize: bool,
     /// Number of microphones (at least 2).
     pub channels: usize,
@@ -34,6 +49,9 @@ pub struct OnlineConfig {
 /// One STFT frame of all channels: `[freq][channel]`.
 type Frame = Vec<C64>;
 
+/// Block-online separation of an interleaved stream (mirrors `ivacore.OnlineSeparator`). The filter
+/// is re-estimated every `update_frames` from the last `buffer_frames`; the estimate runs inside
+/// [`OnlineSeparator::process`], so do not call it from a real-time audio callback.
 pub struct OnlineSeparator {
     config: OnlineConfig,
     stft: Stft,
@@ -52,6 +70,7 @@ pub struct OnlineSeparator {
 }
 
 impl OnlineSeparator {
+    /// A separator with no input yet.
     pub fn new(config: OnlineConfig) -> Self {
         let nfft = config.stft.nfft;
         let mut s = OnlineSeparator {
@@ -74,6 +93,7 @@ impl OnlineSeparator {
         s
     }
 
+    /// Forget all input and the filter; the next call of `process` starts a new stream.
     pub fn reset(&mut self) {
         let half = self.config.stft.nfft / 2;
         self.w = None;

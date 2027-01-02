@@ -4,14 +4,19 @@ use crate::{project_back, Dims, C32, C64};
 
 /// At most this many outputs are estimated (more cost time and do not help).
 pub const MAX_OUTPUTS: usize = 6;
+/// Default of [`CountOptions::level_db`].
 pub const LEVEL_DB: f64 = -8.0;
+/// Default of [`CountOptions::corr_max`].
 pub const CORR_MAX: f64 = 0.3;
+/// Default of [`CountOptions::kurt_gate`].
 pub const KURT_GATE: f64 = 0.5;
 
 /// Thresholds of [`source_outputs`].
 #[derive(Clone, Copy, Debug)]
 pub struct CountOptions {
+    /// Outputs more than `-level_db` dB weaker than the strongest are dropped.
     pub level_db: f64,
+    /// Outputs whose power envelope correlates this much or more with a stronger one are dropped.
     pub corr_max: f64,
     /// 0 turns the steady-noise test off.
     pub kurt_gate: f64,

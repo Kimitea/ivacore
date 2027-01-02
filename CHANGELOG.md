@@ -29,6 +29,10 @@ Added
 - Shared test files (tests/golden): a recording and its expected outputs, which the Python tests,
   `cargo test` (without Python) and the command must reproduce.
 - Documentation index (docs/README.md).
+- Python API reference (docs/api.md), made from the docstrings; CI checks it is up to date.
+- Release workflow: wheels for Linux, macOS and Windows, the source distribution, the static command
+  and `ivacore-core` for crates.io, each tested before anything is published (docs/build.md).
+- `ivacore-core` has the metadata and documentation crates.io and docs.rs need.
 
 Changed
 - CI now builds the command on every platform and compares it with the Python command; before,

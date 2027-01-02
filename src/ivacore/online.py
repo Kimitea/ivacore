@@ -21,6 +21,16 @@ from .stft import STFTConfig, analyze_frames, synthesize_frames
 
 
 class OnlineSeparator:
+    """Block-online separation of a stream of (samples, channels) chunks into n_src outputs.
+
+    The filter is re-estimated every `update` seconds from the last `buffer` seconds; the first
+    estimate comes after `start` seconds. mode: "causal" (each frame uses the filter estimated
+    before it arrived) or "lookahead" (each block waits for the estimate that includes it).
+    startup: "delayed" (the first block is output after the first estimate) or "passthrough"
+    (microphone 0 on every output until then). Estimation runs inside process(), so do not call
+    it from a real-time audio callback.
+    """
+
     def __init__(self, fs=16000, method="ss-band-tvg", start=4.0, update=2.0, buffer=8.0,
                  mode="causal", startup="delayed", config=None, normalize=True,
                  backend=None, channels=2, n_src=None):
@@ -52,6 +62,7 @@ class OnlineSeparator:
         self.reset()
 
     def reset(self):
+        """Forget all input and the filter; the next process() starts a new stream."""
         if self._core is not None:
             self._core.reset()
             return

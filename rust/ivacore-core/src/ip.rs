@@ -53,6 +53,8 @@ fn demix(w: &[C64], x: &[C64], d: Dims, y: &mut [C64]) {
     }
 }
 
+/// `n_iter` iterations of AuxIVA with iterative projection, updating `w` (`[freq][output][channel]`)
+/// in place. `normalized` rescales the outputs after every iteration.
 pub fn auxiva_ip(w: &mut [C64], x: &[C64], d: Dims, n_iter: usize, model: Model, normalized: bool) {
     let (m, t, freqs) = (d.channels, d.frames, d.freqs);
     let mut sounding = vec![false; t];

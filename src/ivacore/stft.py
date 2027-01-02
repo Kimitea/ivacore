@@ -8,6 +8,8 @@ from . import _backend
 
 @dataclass(frozen=True)
 class STFTConfig:
+    """Window length nfft and hop in samples (periodic Hann window). The default suits 16 kHz."""
+
     nfft: int = 8192
     hop: int = 2048
 
@@ -24,9 +26,11 @@ class STFTConfig:
 
     @property
     def freqs(self):
+        """Frequency bins: nfft // 2 + 1."""
         return self.nfft // 2 + 1
 
     def window(self):
+        """The analysis window, (nfft,)."""
         return (0.5 - 0.5 * np.cos(2 * np.pi * np.arange(self.nfft) / self.nfft))
 
 
