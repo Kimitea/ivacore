@@ -5,12 +5,17 @@
   </picture>
 </h1>
 
+[![CI](https://github.com/Kimitea/ivacore/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Kimitea/ivacore/actions/workflows/ci.yml)
 [English](../../README.md)（正式版。内容が食い違う場合は英語版を参照してください）・
-[聞き比べページ](https://kimitea.github.io/ivacore/samples/)
+[聞き比べページ](https://kimitea.github.io/ivacore/samples/)・
+[文書の一覧](../README.md)（英語）
 
 独立ベクトル分析（IVA）によるブラインド音源分離のライブラリです。M 本のマイクの録音から、学習データや部屋の
 情報なしに、最大 M 人の話者の声を取り出します。一括処理とブロックオンライン処理、Rust コアと NumPy 参照実装、
 任意の PyTorch 版、コマンドラインツールがあります。まだ公開前で、PyPI にはありません。
+
+NumPy 版、Rust 版、コマンドライン、PyTorch 版は同じ出力を返します。その許容誤差を CI が毎回 Linux・macOS・Windows
+で確かめています（[一致表](../consistency.md)、英語）。
 
 ## 🆕 バージョン
 **0.2.0.dev0**（[変更履歴](../../CHANGELOG.md)、英語）
@@ -73,12 +78,16 @@ ivacore mix.wav --no-drop-weak       # 0.2 より前のとおり、チャンネ�
 
 ## ⚠️ 制限事項
 - 音源数はマイク数まで。音源数の推定は `drop_weak` を指定したときだけ（正解率は約 70%。話者 3 人以上、断続的な発話、SNR 10 dB 以下の白色雑音では下がります）。雑音抑圧や移動音源には対応しません。
-- 16 kHz で評価しています。出力の順序は任意です。Linux でのみ試験しています（主に aarch64）。
+- 16 kHz で評価しています。出力の順序は任意です。
+- CI では Linux（x86_64・aarch64）、macOS（arm64）、Windows（x86_64）で Python 3.10 と 3.13 を試験しています。
+  ビルド済みのコマンドは Linux 用だけで、ほかの OS ではソースからビルドします。
 - オンライン処理は低遅延ではありません（窓 512 ms、最初の推定は 4 秒後）。
 - 詳細は[英語版 README](../../README.md#️-limitations)を参照してください。
 
 ## 📚 そのほかの文書（英語）
+- [文書の一覧](../README.md)
 - [使い方の詳細](../usage.md)（オンライン、PyTorch、オプション）
+- [実装間の一致表](../consistency.md)
 - [ビルドとパッケージ作成](../build.md)
 
 ## 📄 ライセンス

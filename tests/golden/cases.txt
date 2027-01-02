@@ -1,0 +1,12 @@
+# Shared test data: every implementation must turn the inputs here into the expected outputs.
+# Read by tests/test_golden.py (NumPy and Rust from Python), rust/ivacore-core/tests/golden.rs
+# (the Rust library, no Python) and rust/ivacore-cli/tests/golden.rs (the command).
+# The expected outputs come from the NumPy version: `python tools/gen_golden.py` rewrites them.
+#
+# case    input     expected  tolerance  command line options
+# tolerance: largest allowed ||y - expected|| / ||expected||, all outputs of the case together;
+# the number of outputs must match the expected files (expected_1.wav, expected_2.wav, ...).
+default   mix2.wav  default   1e-3       --no-drop-weak
+count     mix2.wav  default   1e-3
+auxiva    mix2.wav  auxiva    1e-3       --method auxiva --no-drop-weak
+online    mix2.wav  online    1e-3       --online

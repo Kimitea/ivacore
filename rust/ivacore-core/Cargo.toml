@@ -9,3 +9,6 @@ publish.workspace = true
 [dependencies]
 num-complex = "0.4.6"
 realfft = "3.5.1"
+
+[dev-dependencies]
+hound = "3.5"

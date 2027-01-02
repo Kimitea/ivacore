@@ -4,6 +4,7 @@ for the Rust core. CI sets IVACORE_REQUIRE_RUST=1 so that a missing build cannot
 import os
 import types
 
+import consistency
 import pytest
 
 import ivacore
@@ -43,3 +44,7 @@ def backend(request):
 def stages(backend):
     """The individual processing stages of the current backend."""
     return NUMPY_STAGES if backend == "numpy" else _backend.core
+
+
+def pytest_sessionfinish(session):
+    consistency.write_report()

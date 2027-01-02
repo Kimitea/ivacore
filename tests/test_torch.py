@@ -3,6 +3,7 @@ gradients."""
 import numpy as np
 import pytest
 import synth
+from consistency import check, rel
 
 torch = pytest.importorskip("torch")
 
@@ -28,7 +29,7 @@ def close(a, b, tol):
 def test_stft_round_trip_and_match():
     x = mixture(0, 2, 2, seconds=1.0)
     X = it.stft(torch.from_numpy(x), CFG)
-    close(X.numpy(), ivacore.stft(x, CFG, backend="numpy"), 1e-12)
+    check("torch/stft", rel(X.numpy(), ivacore.stft(x, CFG, backend="numpy")))
     close(it.istft(X, CFG, length=len(x)).numpy(), x, 1e-10)
 
 
@@ -39,7 +40,7 @@ def test_matches_numpy(method, K, M):
     ref = ivacore.separate(x, 16000, method, config=CFG, n_src=K, backend="numpy")
     got = it.separate(torch.from_numpy(x), 16000, method, config=CFG, n_src=K)
     assert got.shape == ref.shape and got.dtype == torch.float64
-    close(got.numpy(), ref, 1e-2)
+    check("torch/separate", rel(got.numpy(), ref))
 
 
 @pytest.mark.parametrize("K,M", CASES, ids=IDS)

@@ -10,3 +10,5 @@ target/
 .pytest_cache/
 .ruff_cache/
 CLAUDE.md
+
+!tests/golden/*.wav
