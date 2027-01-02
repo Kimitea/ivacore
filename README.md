@@ -22,10 +22,8 @@ The NumPy, Rust, command line and PyTorch versions give the same outputs, within
 every CI run checks on Linux, macOS and Windows:
 [consistency table](https://github.com/Kimitea/ivacore/blob/main/docs/consistency.md).
 
-Not released yet: there is no package on PyPI.
-
 ## 🆕 Version
-**0.2.0.dev0** ([all changes](https://github.com/Kimitea/ivacore/blob/main/CHANGELOG.md))
+**0.2.0** ([all changes](https://github.com/Kimitea/ivacore/blob/main/CHANGELOG.md))
 - ⚠️ **Command line: the sources are now counted by default.** `ivacore mix.wav` writes only the outputs that
   look like sources, so the number of files depends on the recording. `--no-drop-weak` brings back one file per
   channel; `--sources`, `--noise-outputs` and `--online` keep a fixed count. The library's defaults do not change.
@@ -36,9 +34,8 @@ Not released yet: there is no package on PyPI.
 
 ### Command line tool only (no Python, no Rust)
 A single static binary for Linux (x86_64 and aarch64) that separates a multichannel WAV file.
-The files will be on the
-[Releases page](https://github.com/Kimitea/ivacore/releases) from the first release on; until then the
-line below does not work, and `make cli` builds them ([docs/build.md](https://github.com/Kimitea/ivacore/blob/main/docs/build.md)).
+The files are on the
+[Releases page](https://github.com/Kimitea/ivacore/releases).
 
 ```sh
 curl -fsSL https://github.com/Kimitea/ivacore/releases/latest/download/install.sh | sh
@@ -56,13 +53,15 @@ Supported audio formats:
 [docs/usage.md](https://github.com/Kimitea/ivacore/blob/main/docs/usage.md#-audio-formats).
 
 ### Python package (library and command)
-Building from source needs Python 3.10 or later and a [Rust toolchain](https://rustup.rs).
+Python 3.10 or later; wheels for Linux (x86_64, aarch64), macOS and Windows.
 
 ```sh
-git clone https://github.com/Kimitea/ivacore.git
-cd ivacore
-pip install ".[io]"      # io: reading and writing audio files, needed by the Python command
+pip install "ivacore[io]"      # io: reading and writing audio files, needed by the Python command
+pip install ivacore            # the library alone
 ```
+
+From source, with a [Rust toolchain](https://rustup.rs):
+`git clone https://github.com/Kimitea/ivacore.git && cd ivacore && pip install ".[io]"`.
 
 `make help` lists the other ways to build it, including a Debian package
 ([docs/build.md](https://github.com/Kimitea/ivacore/blob/main/docs/build.md)).

@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "ivacore"
-version = "0.2.0.dev0"
+version = "0.2.0"
 description = "Multichannel blind source separation (AuxIVA, ISS, subband splitting, Band-TVG), batch and block-online"
 readme = "README.md"
 license = "Apache-2.0"

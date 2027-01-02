@@ -3,7 +3,10 @@
 Versions follow `MAJOR.MINOR.PATCH` (`.devN` while there is no PyPI release). Before 1.0 a change of
 the command line's behaviour raises the MINOR number.
 
-## 0.2.0.dev0 (unreleased)
+## 0.2.0 (2027-01-03)
+
+First release on PyPI (wheels for Linux, macOS and Windows), crates.io (`ivacore-core`) and GitHub
+(the static command for Linux).
 
 **Breaking (command line only):** `ivacore` now counts the sources by default. It separates into
 `min(channels, 6)` outputs and writes only those that look like sources (weak outputs, copies of a

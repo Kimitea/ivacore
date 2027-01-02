@@ -23,8 +23,8 @@ To install only the command line tool in its own environment: `uv tool install "
 `make dist` cross-compiles with [zig](https://ziglang.org), fetched automatically, so either machine
 type can build both and no Docker is needed. The wheels are `manylinux2014` (glibc 2.17 or later) and
 use Python's stable ABI, so one wheel per machine type covers Python 3.10 and later. They are in the
-form PyPI accepts; nothing has been uploaded. Wheels for macOS and Windows are built by the release
-workflow (below); musl-based Linux has none.
+form PyPI accepts. The wheels on PyPI, including those for macOS and Windows, are built by the
+release workflow (below); musl-based Linux has none.
 
 ## 🐧 Debian / Ubuntu package
 ```sh
@@ -47,8 +47,7 @@ sudo apt install ./dist/ivacore-cli_*_$(dpkg --print-architecture).deb          
 sh install.sh --from dist                                                              # to ~/.local/bin, checks SHA256SUMS
 ```
 The package `ivacore-cli` conflicts with the Python package `ivacore` because both provide `/usr/bin/ivacore`.
-Nothing has been uploaded: `install.sh` without `--from` downloads from the GitHub release page and works only
-once a release with these files exists.
+`install.sh` without `--from` downloads the same files from the GitHub release page.
 
 ## 🚀 Releasing
 `.github/workflows/release.yml` builds and tests everything a release publishes: wheels for Linux
