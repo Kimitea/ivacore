@@ -1,9 +1,4 @@
-<h1>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../assets/ivacore-logo-dark.svg">
-    <img alt="ivacore" src="../assets/ivacore-logo-light.svg" width="320">
-  </picture>
-</h1>
+<h1><img alt="ivacore" src="../assets/ivacore-logo.svg" width="340"></h1>
 
 [![CI](https://github.com/Kimitea/ivacore/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Kimitea/ivacore/actions/workflows/ci.yml)
 [English](../../README.md)（正式版。内容が食い違う場合は英語版を参照してください）・

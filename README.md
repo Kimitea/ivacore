@@ -1,9 +1,4 @@
-<h1>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Kimitea/ivacore/main/docs/assets/ivacore-logo-dark.svg">
-    <img alt="ivacore" src="https://raw.githubusercontent.com/Kimitea/ivacore/main/docs/assets/ivacore-logo-light.svg" width="320">
-  </picture>
-</h1>
+<h1><img alt="ivacore" src="https://raw.githubusercontent.com/Kimitea/ivacore/main/docs/assets/ivacore-logo.svg" width="340"></h1>
 
 [![CI](https://github.com/Kimitea/ivacore/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Kimitea/ivacore/actions/workflows/ci.yml)
 [日本語](https://github.com/Kimitea/ivacore/blob/main/docs/ja/README.md) ·
