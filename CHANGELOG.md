@@ -22,7 +22,8 @@ Added
 - `ivacore.estimate_noise` (noise floor and SNR of a recording, steady tones), `n_noise` /
   `--noise-outputs` (drop strong point-noise outputs), `--noise-info`.
 - Usage guide: which of standard IVA, `n_src`, `drop_weak` and `n_noise` to use (docs/usage.md).
-- Logo and favicon (docs/assets). The README links the listening page on GitHub Pages.
+- Logo and favicon (docs/assets), one version for light and dark backgrounds. The README links the
+  listening page on GitHub Pages.
 - Consistency table (docs/consistency.md): every comparison between the NumPy, Rust, command line
   and PyTorch versions, with its tolerance and the largest difference measured on each CI
   platform. CI makes it again on every push.
