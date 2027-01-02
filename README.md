@@ -5,8 +5,10 @@
   </picture>
 </h1>
 
+[![CI](https://github.com/Kimitea/ivacore/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Kimitea/ivacore/actions/workflows/ci.yml)
 [日本語](https://github.com/Kimitea/ivacore/blob/main/docs/ja/README.md) ·
-[Listening samples](https://kimitea.github.io/ivacore/samples/)
+[Listening samples](https://kimitea.github.io/ivacore/samples/) ·
+[Documentation](https://github.com/Kimitea/ivacore/blob/main/docs/README.md)
 
 Blind source separation by independent vector analysis (IVA): from an M-microphone recording,
 recover the speech of up to M speakers without training data or knowledge of the room.
@@ -15,6 +17,10 @@ recover the speech of up to M speakers without training data or knowledge of the
 - A Rust core and a NumPy reference implementation with the same methods and options
 - Optional [PyTorch](https://github.com/Kimitea/ivacore/blob/main/docs/usage.md#-pytorch) version with batches, GPU tensors and gradients
 - A command line tool
+
+The NumPy, Rust, command line and PyTorch versions give the same outputs, within tolerances that
+every CI run checks on Linux, macOS and Windows:
+[consistency table](https://github.com/Kimitea/ivacore/blob/main/docs/consistency.md).
 
 Not released yet: there is no package on PyPI.
 
@@ -123,7 +129,8 @@ method in the browser (also [as a table of links](https://github.com/Kimitea/iva
 - The order of the outputs is arbitrary.
 - The `ss-*` methods can swap sources between frequency bands when the bands of a source get louder
   and quieter independently of each other. This was seen on synthetic signals, not on real speech.
-- Tested on Linux only, mainly on aarch64.
+- CI tests on Linux (x86_64, aarch64), macOS (arm64) and Windows (x86_64) with Python 3.10 and
+  3.13. The ready-made command line binary is for Linux only; elsewhere, build from source.
 
 ## 📚 Related work
 Subband splitting follows Matsumoto & Yatabe,

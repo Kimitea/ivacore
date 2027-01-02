@@ -23,6 +23,16 @@ Added
   `--noise-outputs` (drop strong point-noise outputs), `--noise-info`.
 - Usage guide: which of standard IVA, `n_src`, `drop_weak` and `n_noise` to use (docs/usage.md).
 - Logo and favicon (docs/assets). The README links the listening page on GitHub Pages.
+- Consistency table (docs/consistency.md): every comparison between the NumPy, Rust, command line
+  and PyTorch versions, with its tolerance and the largest difference measured on each CI
+  platform. CI makes it again on every push.
+- Shared test files (tests/golden): a recording and its expected outputs, which the Python tests,
+  `cargo test` (without Python) and the command must reproduce.
+- Documentation index (docs/README.md).
+
+Changed
+- CI now builds the command on every platform and compares it with the Python command; before,
+  that comparison was skipped in CI. The README states the tested platforms as CI runs them.
 
 ## 0.1.0.dev0
 First release: batch and block-online IVA/ISS methods, Rust core and NumPy reference, PyTorch version,

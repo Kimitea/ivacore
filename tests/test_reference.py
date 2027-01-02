@@ -5,6 +5,7 @@ import pytest
 import research_bandtvg as R
 import research_online as RO
 import synth
+from consistency import check, rel
 
 from ivacore import OnlineSeparator, STFTConfig, project_back, stft
 from ivacore.auxiva_ip import auxiva_ip
@@ -23,10 +24,9 @@ def X():
     return np.ascontiguousarray((X / np.sqrt(np.mean(np.abs(X) ** 2))).astype(np.complex64))
 
 
-def close(W1, W2, X, tol=1e-4):
+def close(W1, W2, X, check_id="research/stages"):
     """Compare separated images, which do not depend on the scale of W."""
-    a, b = project_back(W1, X), project_back(W2, X)
-    assert np.linalg.norm(a - b) <= tol * np.linalg.norm(b)
+    check(check_id, rel(project_back(W1, X), project_back(W2, X)))
 
 
 def test_stages(X):
@@ -48,7 +48,7 @@ def test_stages(X):
 def test_auxiva_matches_pyroomacoustics(X, model, pra_model):
     Xt = X.transpose(2, 0, 1).astype(np.complex128)
     _, W = pra.bss.auxiva(Xt, n_iter=10, model=pra_model, proj_back=False, return_filters=True)
-    close(auxiva_ip(X, n_iter=10, model=model), W.astype(np.complex64), X)
+    close(auxiva_ip(X, n_iter=10, model=model), W.astype(np.complex64), X, "pra/auxiva")
 
 
 @pytest.mark.parametrize("mode", ["causal", "lookahead"])
@@ -68,4 +68,4 @@ def test_online_matches_research(mode):
     from ivacore import istft
     ref = istft(Y * scale, cfg, length=len(mix))
     # the research loop normalises the whole signal once, the package each buffer
-    assert np.linalg.norm(out - ref) <= 0.05 * np.linalg.norm(ref)
+    check("research/online", rel(out, ref))

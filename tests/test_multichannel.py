@@ -3,6 +3,7 @@ import numpy as np
 import pyroomacoustics as pra
 import pytest
 import synth
+from consistency import check, rel
 
 from ivacore import METHODS, OnlineSeparator, STFTConfig, estimate, project_back, separate, stft
 from ivacore.cli import main
@@ -40,7 +41,7 @@ def test_project_back_matches_pyroomacoustics(n):
     c = pra.bss.projection_back(Y, X[:, 0].T)
     ref = (Y * c.conj()[None]).transpose(1, 2, 0)
     got = project_back(W, X, per_output=True)
-    assert np.linalg.norm(got - ref) <= 1e-8 * np.linalg.norm(ref)
+    check("pra/project-back", rel(got, ref))
 
 
 @pytest.mark.parametrize("n", [2, 3, 4])

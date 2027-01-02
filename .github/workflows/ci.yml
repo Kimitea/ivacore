@@ -1,12 +1,17 @@
 name: ci
 on:
+  # pull requests run once, for the pull request; a push runs only on main (each run of the
+  # test matrix asks for two macOS runners, which are often short)
   push:
+    branches: [main]
   pull_request:
 permissions:
   contents: read
 env:
   # every test runs on both backends; a missing Rust build must fail
   IVACORE_REQUIRE_RUST: "1"
+  # the tests write the differences they measure here (docs/consistency.md)
+  IVACORE_CONSISTENCY_OUT: ${{ github.workspace }}/consistency.tsv
 
 jobs:
   test:
@@ -23,7 +28,15 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: rustup update stable --no-self-update
       - run: python -m pip install -e ".[test]"
+      # the Rust library and the command on the shared test files, without Python; this also
+      # builds the command that tests/test_cli_binary.py compares with the Python command
+      - run: cargo test --release -p ivacore-core -p ivacore-cli
+        working-directory: rust
       - run: python -m pytest -q
+      - uses: actions/upload-artifact@v4
+        with:
+          name: consistency-${{ matrix.os }}-py${{ matrix.python }}
+          path: consistency.tsv
 
   torch:
     runs-on: ubuntu-latest
@@ -36,6 +49,10 @@ jobs:
       - run: python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
       - run: python -m pip install -e ".[test]"
       - run: python -m pytest -q tests/test_torch.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: consistency-torch
+          path: consistency.tsv
 
   lowest-numpy:
     runs-on: ubuntu-latest
@@ -47,6 +64,58 @@ jobs:
       - run: rustup update stable --no-self-update
       - run: python -m pip install -e ".[test]" "numpy==1.24.*" "scipy<1.14" "pyroomacoustics<0.9"
       - run: python -m pytest -q
+      - uses: actions/upload-artifact@v4
+        with:
+          name: consistency-lowest-numpy
+          path: consistency.tsv
+
+  # docs/consistency.md from the differences measured above: shown in the run's summary and kept
+  # as an artifact; fails when the page is out of date or a check ran nowhere (for example
+  # because a test was skipped everywhere)
+  consistency:
+    needs: [test, torch, lowest-numpy]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: write              # to show the table as a check of the commit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install numpy
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: consistency-*
+          path: reports
+      - run: >-
+          python tools/consistency_table.py reports
+          --run "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          > consistency.md
+      - run: cat consistency.md >> "$GITHUB_STEP_SUMMARY"
+      - name: show the table as the check "consistency table" of the commit
+        # once per commit (not again for the push event of a pull request's branch); a pull
+        # request from a fork has no write access
+        if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          python - <<'EOF' > check.json
+          import json, os
+          table = open("consistency.md", encoding="utf-8").read()
+          print(json.dumps({"name": "consistency table", "head_sha": os.environ["SHA"],
+                            "status": "completed", "conclusion": "success",
+                            "output": {"title": "Differences between the implementations",
+                                       "summary": table}}))
+          EOF
+          gh api "repos/${{ github.repository }}/check-runs" --input check.json > /dev/null
+      - uses: actions/upload-artifact@v4
+        with:
+          name: consistency-table
+          path: consistency.md
+      - run: python tools/consistency_table.py --check docs/consistency.md reports
 
   lint:
     runs-on: ubuntu-latest

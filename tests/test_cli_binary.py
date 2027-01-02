@@ -7,12 +7,14 @@ import subprocess
 import numpy as np
 import pytest
 import synth
+from consistency import check, max_rel
 
 sf = pytest.importorskip("soundfile")
 from ivacore.cli import main
 
 ROOT = pathlib.Path(__file__).parents[1]
-BIN = pathlib.Path(os.environ.get("IVACORE_BIN", ROOT / "rust/target/release/ivacore"))
+EXE = "ivacore.exe" if os.name == "nt" else "ivacore"
+BIN = pathlib.Path(os.environ.get("IVACORE_BIN", ROOT / "rust/target/release" / EXE))
 pytestmark = pytest.mark.skipif(not BIN.exists(), reason="standalone binary not built")
 
 
@@ -31,7 +33,7 @@ def test_same_output_as_python(tmp_path, args):
         a, fa = sf.read(tmp_path / f"rs_{k}.wav")
         b, fb = sf.read(tmp_path / f"py_{k}.wav")
         assert fa == fb and a.shape == b.shape
-        np.testing.assert_allclose(a, b, atol=1e-6 * np.abs(b).max())
+        check("cli/outputs", max_rel(a, b))
     assert not (tmp_path / f"rs_{n + 1}.wav").exists()
 
 
@@ -48,7 +50,7 @@ def test_default_prefix_is_input_name_in_cwd(tmp_path, monkeypatch):
     for k in (1, 2):
         a, _ = sf.read(tmp_path / f"rs/a.b_{k}.wav")
         b, _ = sf.read(tmp_path / f"py/a.b_{k}.wav")
-        np.testing.assert_allclose(a, b, atol=1e-6 * np.abs(b).max())
+        check("cli/outputs", max_rel(a, b))
 
 
 def test_noise_options_match_python(tmp_path, capfd):
@@ -65,7 +67,7 @@ def test_noise_options_match_python(tmp_path, capfd):
     for k in (1, 2):
         a, _ = sf.read(tmp_path / f"rs_{k}.wav")
         b, _ = sf.read(tmp_path / f"py_{k}.wav")
-        np.testing.assert_allclose(a, b, atol=1e-5 * np.abs(b).max())
+        check("cli/noise", max_rel(a, b))
     bad = subprocess.run([BIN, tmp_path / "in.wav", "--noise-outputs", "2", "--sources", "2"],
                          check=False, capture_output=True, text=True)
     assert bad.returncode == 2
@@ -82,7 +84,7 @@ def test_drop_weak_is_the_default_and_matches_python(tmp_path):
         rs, py = sorted(tmp_path.glob("rs_*.wav")), sorted(tmp_path.glob("py_*.wav"))
         assert len(rs) == len(py) >= 1, args
         for a, b in zip(rs, py):
-            np.testing.assert_allclose(sf.read(a)[0], sf.read(b)[0], atol=1e-6 * np.abs(sf.read(b)[0]).max())
+            check("cli/outputs", max_rel(sf.read(a)[0], sf.read(b)[0]))
     assert len(py) == 2                      # the last call: --sources 2
     for bad in (["--drop-weak", "--sources", "2"], ["--drop-weak", "--online"]):
         assert subprocess.run([BIN, tmp_path / "in.wav", tmp_path / "rs", *bad], check=False).returncode != 0
