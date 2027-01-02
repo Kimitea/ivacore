@@ -1,6 +1,9 @@
 name: ci
 on:
+  # pull requests run once, for the pull request; a push runs only on main (each run of the
+  # test matrix asks for four macOS runners, which are often short)
   push:
+    branches: [main]
   pull_request:
 permissions:
   contents: read
