@@ -1,0 +1,654 @@
+{
+"LibriSpeech/test-clean/1089/134686/1089-134686-0000.flac": {
+"sha256": "30885601173f96b0d8ddd020dc959b055c6c1582b85a33e3fcab8c4b08ed94c2",
+"size": 183318
+},
+"LibriSpeech/test-clean/1089/134686/1089-134686-0001.flac": {
+"sha256": "3fc09ec6d4cc496c530b2019b17bd8fc8ef8a43d6697090971dd1d52cc3d4d89",
+"size": 58350
+},
+"LibriSpeech/test-clean/1188/133604/1188-133604-0000.flac": {
+"sha256": "4a10149395cb5af8aa5d04ef3adb49b3980baa93114d0851046e6343744b26cb",
+"size": 159035
+},
+"LibriSpeech/test-clean/1188/133604/1188-133604-0001.flac": {
+"sha256": "3022b442af790536b60f18abe88b5376418a208f2774547b8d9700d4ef00bb03",
+"size": 145808
+},
+"LibriSpeech/test-clean/121/121726/121-121726-0000.flac": {
+"sha256": "81378fdb3e648b43efb1cb8c4f87da3fc9cfbe19c5dda97e9e7361c4a2470d2f",
+"size": 151338
+},
+"LibriSpeech/test-clean/121/121726/121-121726-0001.flac": {
+"sha256": "4d4459266056fcd052ced71563e093ecf74a420abfa3a402283fb6b8eb848441",
+"size": 92104
+},
+"LibriSpeech/test-clean/1221/135766/1221-135766-0000.flac": {
+"sha256": "1f6b9ba126dc0f0a3cb813b04e2c970ff9583beeaf8cfaa8f7c8199244aa2514",
+"size": 254266
+},
+"LibriSpeech/test-clean/1284/1180/1284-1180-0000.flac": {
+"sha256": "1b76cef86ab0f918aac7f576be7398f29bfa968e6c78bdf024c335faedd378f1",
+"size": 150925
+},
+"LibriSpeech/test-clean/1284/1180/1284-1180-0001.flac": {
+"sha256": "b44a1ad458675ba4d8d4dd6d4529d40fbc6fc63d27afce7877dc2024592b5414",
+"size": 142060
+},
+"LibriSpeech/test-clean/1320/122612/1320-122612-0000.flac": {
+"sha256": "2f914687b13e1864d267282c3749ab6f0b6a5b7dcb2b772f28b6a3af7854859e",
+"size": 263962
+},
+"LibriSpeech/test-clean/1580/141083/1580-141083-0000.flac": {
+"sha256": "59123e88017e4bf645e39506a878b5734b3d94fe990018de25b712ba881cf7a5",
+"size": 179809
+},
+"LibriSpeech/test-clean/1580/141083/1580-141083-0001.flac": {
+"sha256": "9914a442f04e4fed4a8144ec63326ec3b5f031ccd73203b1a9c309182a172ba7",
+"size": 211302
+},
+"LibriSpeech/test-clean/1995/1826/1995-1826-0000.flac": {
+"sha256": "74596627a026feb72e3acba17ee9268f120ee25e9f4afb935bb2f3d3ba779e57",
+"size": 172422
+},
+"LibriSpeech/test-clean/1995/1826/1995-1826-0001.flac": {
+"sha256": "56d8ebeb4138c7cc33c7f468aec078a3d76694b8759b1e860d876288f475e8ee",
+"size": 192556
+},
+"LibriSpeech/test-clean/2094/142345/2094-142345-0000.flac": {
+"sha256": "557af1a29773cd4d78e62aa9e1ad55e2e46db5cde88b7a84c4692427df765279",
+"size": 450531
+},
+"LibriSpeech/test-clean/2300/131720/2300-131720-0000.flac": {
+"sha256": "84cb3f03857e7a68d5811c2f07f14725f8583a61d3a280816e30ec44956d8d7e",
+"size": 96342
+},
+"LibriSpeech/test-clean/2300/131720/2300-131720-0001.flac": {
+"sha256": "421a5788b45cc79e2c7eb4cc91ad5ca98a0644a0dab2978436a20fc4cd1853ce",
+"size": 258634
+},
+"LibriSpeech/test-clean/237/126133/237-126133-0000.flac": {
+"sha256": "25466538df82602d1e597b0cb016e4dd0ce11031cb8994a4289d1c07170878ee",
+"size": 232489
+},
+"LibriSpeech/test-clean/260/123286/260-123286-0000.flac": {
+"sha256": "d654a43d06f0e8b586b525e8ec83d6e3c0dc83c3f4742f8e25fd291db77248b3",
+"size": 105445
+},
+"LibriSpeech/test-clean/260/123286/260-123286-0001.flac": {
+"sha256": "482a025752a99bedf0d539c055c80c1f0396f3f0b0094fd1d3ff89b3d26beb9e",
+"size": 56185
+},
+"LibriSpeech/test-clean/260/123286/260-123286-0002.flac": {
+"sha256": "25d5b388fb4d8f14752fbbfb9f1b020b4de121b9be7d20ee6632b060ab88bd82",
+"size": 175737
+},
+"LibriSpeech/test-clean/2830/3979/2830-3979-0000.flac": {
+"sha256": "b21719bb12120d2ec798c65e4b251c3dca7a002d2c5fda59859524b171fa9d5c",
+"size": 114102
+},
+"LibriSpeech/test-clean/2830/3979/2830-3979-0001.flac": {
+"sha256": "46bd81f7e35e2ae044f73e02e977c76dacf907999ae8a1085521a468f4cd9df9",
+"size": 296756
+},
+"LibriSpeech/test-clean/2961/960/2961-960-0000.flac": {
+"sha256": "370a3a9f5cda245004db3e6178a7a9a50919687fb24dea05e661a0ad2e7c1c5d",
+"size": 511555
+},
+"LibriSpeech/test-clean/3570/5694/3570-5694-0000.flac": {
+"sha256": "55049eed3f6a821b44b5b8d0e2a7348fc01692fc79981ec56b140ac0f051579e",
+"size": 230298
+},
+"LibriSpeech/test-clean/3575/170457/3575-170457-0000.flac": {
+"sha256": "96ab958dda879bdd4bc9fc61c2e5b0d632c569c256b54bcb1c0ecbeadd31448e",
+"size": 162300
+},
+"LibriSpeech/test-clean/3575/170457/3575-170457-0001.flac": {
+"sha256": "7c88157fc69275c820d08c8ff75c9ef42ccf8588d3255b4feabb878e95a29494",
+"size": 65090
+},
+"LibriSpeech/test-clean/3575/170457/3575-170457-0002.flac": {
+"sha256": "71424d99aec4f6f7f8c2fe505bff29ab2dd444001027518696844dd8f697e9aa",
+"size": 44168
+},
+"LibriSpeech/test-clean/3729/6852/3729-6852-0000.flac": {
+"sha256": "3fa96f8e0276d79ec027bb1595215a8bbeb488cefcc1702ff798e91ec8504403",
+"size": 211810
+},
+"LibriSpeech/test-clean/3729/6852/3729-6852-0001.flac": {
+"sha256": "d62cde117a1e577e7fced2186f6a031e8341b1677efdd037f2891c8a38946023",
+"size": 236486
+},
+"LibriSpeech/test-clean/4077/13751/4077-13751-0000.flac": {
+"sha256": "d76a732a69cca08d2f249fae5e63b28e417e5569e3233915f22f28c08a67c21a",
+"size": 199188
+},
+"LibriSpeech/test-clean/4077/13751/4077-13751-0001.flac": {
+"sha256": "1f85c5ad8dfb8fcf3c8d86e54afc055f756f147e7b426ff8b7f48780d8d43c0e",
+"size": 171820
+},
+"LibriSpeech/test-clean/4446/2271/4446-2271-0000.flac": {
+"sha256": "a557057a06b5042c4f3221db043d570d0f1d1e18c3a8fce01e51248277806996",
+"size": 61474
+},
+"LibriSpeech/test-clean/4446/2271/4446-2271-0001.flac": {
+"sha256": "0469768ab489b6855389d9ac8532b7dde006891820d8137913d7789965b07c89",
+"size": 108405
+},
+"LibriSpeech/test-clean/4446/2271/4446-2271-0002.flac": {
+"sha256": "034e3b62317d0c1edc0248cb9e5012b83aa9c814f6da44359b354b49a55dd25d",
+"size": 46290
+},
+"LibriSpeech/test-clean/4507/16021/4507-16021-0000.flac": {
+"sha256": "950559180cd8f76521baba6f400159c9ab081a375590a6fd74db300d094d13f9",
+"size": 48206
+},
+"LibriSpeech/test-clean/4507/16021/4507-16021-0001.flac": {
+"sha256": "3fec8e81e775deb6b2cc2bbbb24463289953d7c249157437f6bf3c043f1840c9",
+"size": 200084
+},
+"LibriSpeech/test-clean/4970/29093/4970-29093-0000.flac": {
+"sha256": "3363aa2d8feb8e22bc904cc55da031b8f61b6f443c37f942955e688ff7c8b40c",
+"size": 60583
+},
+"LibriSpeech/test-clean/4970/29093/4970-29093-0001.flac": {
+"sha256": "701b3334cfbacfb695b56f66d970f84896f81587199d7f0c0d3ad688bd925aa7",
+"size": 202115
+},
+"LibriSpeech/test-clean/4992/23283/4992-23283-0000.flac": {
+"sha256": "64122420d3d47dd37b655b06bf212ab45c5c671b8b5f8950aff5f355e811db79",
+"size": 120628
+},
+"LibriSpeech/test-clean/4992/23283/4992-23283-0001.flac": {
+"sha256": "1010ded6f1746f463081251b7357822ba20c210bb0f37784873aa5ef6d4d0250",
+"size": 50241
+},
+"LibriSpeech/test-clean/4992/23283/4992-23283-0002.flac": {
+"sha256": "e2ccee123787ab314ed415cfb3f868b3cfbed28357e57eba158d98d765df4735",
+"size": 52564
+},
+"LibriSpeech/test-clean/5105/28233/5105-28233-0000.flac": {
+"sha256": "d8feecd74fe14ae2f00c1c2f65ba77c07f82dbd76aaa0934f3569f91f2b14d34",
+"size": 96165
+},
+"LibriSpeech/test-clean/5105/28233/5105-28233-0001.flac": {
+"sha256": "4b2e61eaf4628b801edf27360703c1e8bf45857ed30f5eb4395b9c9aa830a01f",
+"size": 91670
+},
+"LibriSpeech/test-clean/5105/28233/5105-28233-0002.flac": {
+"sha256": "446a7cdd1120e5f39b8d34368ba082cd01e7d7dd3e85f9302726cd212a0ba723",
+"size": 158860
+},
+"LibriSpeech/test-clean/5142/33396/5142-33396-0000.flac": {
+"sha256": "affea3ba915b515b68d50cd2ffa7df646e7f4958e3aa5b9ebe1271691d0fd057",
+"size": 43655
+},
+"LibriSpeech/test-clean/5142/33396/5142-33396-0001.flac": {
+"sha256": "be7ea6c5995e58166c31b9d2ccb260d5ddb0eed705ec71de0d1787bc3728de13",
+"size": 92501
+},
+"LibriSpeech/test-clean/5142/33396/5142-33396-0002.flac": {
+"sha256": "3056f3669c45871eb8bb876d8166a102b47a473f45612ea029eb164d34507556",
+"size": 68962
+},
+"LibriSpeech/test-clean/5142/33396/5142-33396-0003.flac": {
+"sha256": "2618bf436a91f8321d675f372553b15375206d3d6a0bcba9af4e2cb00f9edda4",
+"size": 65655
+},
+"LibriSpeech/test-clean/5639/40744/5639-40744-0000.flac": {
+"sha256": "5f25c4ad283ffb96549c83498dd4255ec20fd1470c7e4041d5c5b3ac86e62606",
+"size": 245529
+},
+"LibriSpeech/test-clean/5683/32865/5683-32865-0000.flac": {
+"sha256": "83d9240db37ae4aef073712b852dfefec95a1e6861d7efaa55038623569128b7",
+"size": 40568
+},
+"LibriSpeech/test-clean/5683/32865/5683-32865-0001.flac": {
+"sha256": "f383946e11b8324e6b63b32e49f6339e119a58427687ebc2965442b737717597",
+"size": 50481
+},
+"LibriSpeech/test-clean/5683/32865/5683-32865-0002.flac": {
+"sha256": "7304ebe34fbdbf8f8a7ec918b8f71acfd2749c72aa050d65e4571921ba4db232",
+"size": 48956
+},
+"LibriSpeech/test-clean/5683/32865/5683-32865-0003.flac": {
+"sha256": "9a5e8328c6476a5eb70d3bd2f63340584a5320451073de39b641d5551b56512c",
+"size": 63177
+},
+"LibriSpeech/test-clean/5683/32865/5683-32865-0004.flac": {
+"sha256": "5911472cd5869d7b256eb28e465acbc23a9b215aa96f6cbb1714c893ccbd0a69",
+"size": 126957
+},
+"LibriSpeech/test-clean/61/70968/61-70968-0000.flac": {
+"sha256": "fd3c84146d8b357efc7f0d21de86de770721fc5ddac7e6577688dbf3cdabff5b",
+"size": 97158
+},
+"LibriSpeech/test-clean/61/70968/61-70968-0001.flac": {
+"sha256": "2f7236fa44f194f03b04571f94fd56cc99253f5d41496bff3476c3390dd20524",
+"size": 76130
+},
+"LibriSpeech/test-clean/61/70968/61-70968-0002.flac": {
+"sha256": "8676316e531d8c0e496e3677811ed2bf63e5aaf0a12446cde70416fd490b1792",
+"size": 62278
+},
+"LibriSpeech/test-clean/61/70968/61-70968-0003.flac": {
+"sha256": "c50e106a06d1603451f1b1a3f145900e83f733f2873deb12fa9838ef5f74655a",
+"size": 87494
+},
+"LibriSpeech/test-clean/672/122797/672-122797-0000.flac": {
+"sha256": "776b1ce553e7ecb2dc0254b2aa4b35af0bde50db65dbf7bdbdfa1560a2c9ec36",
+"size": 87109
+},
+"LibriSpeech/test-clean/672/122797/672-122797-0001.flac": {
+"sha256": "db2e7f1a0b8bf6130c2b8cd104cc6b9dee0d0ffd3ab5eb68fad072a3e442b956",
+"size": 308775
+},
+"LibriSpeech/test-clean/6829/68769/6829-68769-0000.flac": {
+"sha256": "2f5d7ee4899ac1ba7bd170757a30b3679aad182830b0900d27967761e6f60826",
+"size": 232671
+},
+"LibriSpeech/test-clean/6829/68769/6829-68769-0001.flac": {
+"sha256": "3156c962e6a5db566faeb183df8a8974d46d461ba381787f26eb68555a1ce0fe",
+"size": 189831
+},
+"LibriSpeech/test-clean/6930/75918/6930-75918-0000.flac": {
+"sha256": "9ce35224156f071ab58eb7feb8a5ceae600f6f9f353da2a6cbf797b6b1ac8a23",
+"size": 74138
+},
+"LibriSpeech/test-clean/6930/75918/6930-75918-0001.flac": {
+"sha256": "3dfad7eb0793eddd5040d04f1f2f3046ceeee39e0ec461794856a350e1bd728e",
+"size": 287636
+},
+"LibriSpeech/test-clean/7021/79730/7021-79730-0000.flac": {
+"sha256": "059fe383aeef22dcf3a7b0dc3a2912a026fd92d84d3dcb009921e2544c81ee06",
+"size": 45129
+},
+"LibriSpeech/test-clean/7021/79730/7021-79730-0001.flac": {
+"sha256": "e3c99827d8617e55b049399baf4bf190bb51a51dc1dc2e4572519029968e49ba",
+"size": 208974
+},
+"LibriSpeech/test-clean/7127/75946/7127-75946-0000.flac": {
+"sha256": "70dfaf079f9d7432d074b025d5fc63898557677324fea88c4482f0f92f687c45",
+"size": 373940
+},
+"LibriSpeech/test-clean/7176/88083/7176-88083-0000.flac": {
+"sha256": "bf4b56c5f7dc90dd70d7b7322155286d8c092010f9891269601f899c95f1b73b",
+"size": 111751
+},
+"LibriSpeech/test-clean/7176/88083/7176-88083-0001.flac": {
+"sha256": "bb151476c93b63b61271e3a8138ae77fe4089b63bf1fb481ff43219b5e1dd4f6",
+"size": 302941
+},
+"LibriSpeech/test-clean/7729/102255/7729-102255-0000.flac": {
+"sha256": "3e143b9c2d525646a0db1f149607f686cb2b7bcaa00aa8732a58aa92a5ab2f76",
+"size": 69476
+},
+"LibriSpeech/test-clean/7729/102255/7729-102255-0001.flac": {
+"sha256": "6d89403ed443907226129942df0cb8a59099d042a12554df29a18f27f0e586d1",
+"size": 69729
+},
+"LibriSpeech/test-clean/7729/102255/7729-102255-0002.flac": {
+"sha256": "7d5de46782c4be843229d050c67eaecd3ef51922fd42d2810f26534efa82a212",
+"size": 158168
+},
+"LibriSpeech/test-clean/8224/274381/8224-274381-0000.flac": {
+"sha256": "4339631344dbb058d76477692992ade4b209993e64ecea0fb031b96c6babcd49",
+"size": 328601
+},
+"LibriSpeech/test-clean/8230/279154/8230-279154-0000.flac": {
+"sha256": "27f288ccebd4a68b77e7721d164bbed2e67c4da24155a4253a14f3abd9cf7d0f",
+"size": 153801
+},
+"LibriSpeech/test-clean/8230/279154/8230-279154-0001.flac": {
+"sha256": "7ee6c3c0a955798b7f90d357a123c87ad1b226ac94ee1549f96930568f4ed29f",
+"size": 307246
+},
+"LibriSpeech/test-clean/8455/210777/8455-210777-0000.flac": {
+"sha256": "7c018f36736c01becb5371dbcf0f41d3394d651a62c4121e60914a5312e04eb0",
+"size": 167356
+},
+"LibriSpeech/test-clean/8455/210777/8455-210777-0001.flac": {
+"sha256": "109e0368ff9e734a99c20ee91a386af01166621ecd73add15c5893b799bfd1d2",
+"size": 332305
+},
+"LibriSpeech/test-clean/8463/287645/8463-287645-0000.flac": {
+"sha256": "055fc9fb67be0272bde9aaf2019bb6a306c652a823ca62b0cb61cdf0a27c05c4",
+"size": 102050
+},
+"LibriSpeech/test-clean/8463/287645/8463-287645-0001.flac": {
+"sha256": "a90eb7fbd2254cd455727a1be84279f9b909a46d8386fcdcad44918d3e809076",
+"size": 69613
+},
+"LibriSpeech/test-clean/8463/287645/8463-287645-0002.flac": {
+"sha256": "642ea69d357b7dc380dfd40051b103471eed41af9d241689c1b14647969c1506",
+"size": 249292
+},
+"LibriSpeech/test-clean/8555/284447/8555-284447-0000.flac": {
+"sha256": "0a1e82b860074c25f058e56ae0b1124ddd2fb03971b67d6e994762d7635f4e25",
+"size": 170432
+},
+"LibriSpeech/test-clean/8555/284447/8555-284447-0001.flac": {
+"sha256": "bd8cdbbf4383e7cf10698fcbd2d1fce2c5175b6b75cdae43a002d540be3d54ea",
+"size": 162230
+},
+"LibriSpeech/test-clean/908/157963/908-157963-0000.flac": {
+"sha256": "1f11115c9c3be561851f6e41eed9b176b42d084d07dd75d8436f42c8d2b5da22",
+"size": 238795
+},
+"MIRD/r0.160/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.160s)_3-3-3-8-3-3-3_1m_000.mat": {
+"sha256": "f26ed0931afdac43d4e424905de4bb7ba8d74a9017dffff874da0b686e7c608e",
+"size": 29407712
+},
+"MIRD/r0.160/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.160s)_3-3-3-8-3-3-3_1m_015.mat": {
+"sha256": "8c77209bedbd4addf8f7f6a1100b12db4e9a786f21e0ffc3020dcf4a2870fe21",
+"size": 29406447
+},
+"MIRD/r0.160/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.160s)_3-3-3-8-3-3-3_1m_030.mat": {
+"sha256": "2b6676c6ba63c1ce503941a18c9a9914e3d1b0053df5029b95d01c8e53f5edd2",
+"size": 29394943
+},
+"MIRD/r0.160/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.160s)_3-3-3-8-3-3-3_1m_045.mat": {
+"sha256": "217f24c88c07480a94552a39e4f96f05acb7ba8fefd549882d478e7ed6eba194",
+"size": 29423451
+},
+"MIRD/r0.160/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.160s)_3-3-3-8-3-3-3_1m_060.mat": {
+"sha256": "478f0b79b02082c2a66994930918cf1a1c22364d23b31267bf45dcf3a5feb446",
+"size": 29390364
+},
+"MIRD/r0.160/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.160s)_3-3-3-8-3-3-3_1m_075.mat": {
+"sha256": "88efe1b04a0324cf0fa7c56b57a656ed8682c27aa8befdf99967aaf9c544d055",
+"size": 29408181
+},
+"MIRD/r0.160/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.160s)_3-3-3-8-3-3-3_1m_090.mat": {
+"sha256": "caa816f6ffd56a177096162ae5e46befab89cf9be603b8628defd4cdc9b9ee82",
+"size": 29387259
+},
+"MIRD/r0.160/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.160s)_3-3-3-8-3-3-3_1m_270.mat": {
+"sha256": "c33c9da1f39ba5da285d70c0aaac9cf0177f187352b7dd2045aaa8f2f12c4af3",
+"size": 29392639
+},
+"MIRD/r0.160/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.160s)_3-3-3-8-3-3-3_1m_285.mat": {
+"sha256": "a0141c33d0773f0f436ce5b919605370253aa78996e4e27165b0c18639416f68",
+"size": 29392023
+},
+"MIRD/r0.160/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.160s)_3-3-3-8-3-3-3_1m_300.mat": {
+"sha256": "b32715a7ebb7c463152e8f9e9f5f034cc04f6315fc4491331b97ff9174ccdff0",
+"size": 29383924
+},
+"MIRD/r0.160/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.160s)_3-3-3-8-3-3-3_1m_315.mat": {
+"sha256": "d56af1a5e0b640b7ec18d18f4d4f02484f59d4a7e34460706399051819d51f14",
+"size": 29396018
+},
+"MIRD/r0.160/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.160s)_3-3-3-8-3-3-3_1m_330.mat": {
+"sha256": "417e55c9136eac4c2c45b3498adda4d7d1e701fd382409694d62eecd371f0bca",
+"size": 29393429
+},
+"MIRD/r0.160/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.160s)_3-3-3-8-3-3-3_1m_345.mat": {
+"sha256": "8c438425884b9da729f612f3b25e7606b8116ed4ecd2b8c8ed6cc0cad112ed77",
+"size": 29406621
+},
+"MIRD/r0.160/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.160s)_3-3-3-8-3-3-3_2m_000.mat": {
+"sha256": "52cef7cf35fe7f741bfdd0c2d5fad528e9c9e2c6e525f25feab10761b42ca621",
+"size": 29384058
+},
+"MIRD/r0.160/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.160s)_3-3-3-8-3-3-3_2m_015.mat": {
+"sha256": "4e1def6fa876fa51afad8905adbcce820d9f74677fbf999d50eafbc7eecaabd0",
+"size": 29365325
+},
+"MIRD/r0.160/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.160s)_3-3-3-8-3-3-3_2m_030.mat": {
+"sha256": "a9ff603a8992fd26250f9e836716ddc0f4de58212e71af14dadb9c8e6f339ef8",
+"size": 29357339
+},
+"MIRD/r0.160/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.160s)_3-3-3-8-3-3-3_2m_045.mat": {
+"sha256": "97728bdd3b0450642e86714b2b43e5949133d9a8a290cf747b554e0e675712ed",
+"size": 29394815
+},
+"MIRD/r0.160/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.160s)_3-3-3-8-3-3-3_2m_060.mat": {
+"sha256": "f254e33d089e742af6c807ef95f60c49c31b5860b3d78e09115aee367ae8953b",
+"size": 29361329
+},
+"MIRD/r0.160/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.160s)_3-3-3-8-3-3-3_2m_075.mat": {
+"sha256": "bef3170894c07699f0bb222d1c0b7b3477f6f42683098462d44bf1007db9eee8",
+"size": 29358662
+},
+"MIRD/r0.160/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.160s)_3-3-3-8-3-3-3_2m_090.mat": {
+"sha256": "5859c0724f3f80c5025bcfdbdcc8ef1988c5f21ca458c0e8f5c8c7e62513606b",
+"size": 29353584
+},
+"MIRD/r0.160/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.160s)_3-3-3-8-3-3-3_2m_270.mat": {
+"sha256": "ba9bc2165a5826243935d0083be447c27838f9b8eeb324451db65550e32e8d1d",
+"size": 29352684
+},
+"MIRD/r0.160/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.160s)_3-3-3-8-3-3-3_2m_285.mat": {
+"sha256": "9021deda38cbca93ceb29d95f8d9fecdc789995f88540932f4c04401ece825bc",
+"size": 29367621
+},
+"MIRD/r0.160/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.160s)_3-3-3-8-3-3-3_2m_300.mat": {
+"sha256": "7117c0b323f7b5dcb76172b69f9aee763d5d785fd01bcb83653e233e206887b6",
+"size": 29344414
+},
+"MIRD/r0.160/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.160s)_3-3-3-8-3-3-3_2m_315.mat": {
+"sha256": "d9ec806dd1a0759dda8630a4ac10756d432de04ee995872421606ff62d608ee0",
+"size": 29358102
+},
+"MIRD/r0.160/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.160s)_3-3-3-8-3-3-3_2m_330.mat": {
+"sha256": "9992c9e0b5835165c2a0ded972fe7585a98d2c07afceb4871cc2b6c9ca0f3ec1",
+"size": 29335557
+},
+"MIRD/r0.160/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.160s)_3-3-3-8-3-3-3_2m_345.mat": {
+"sha256": "5bb4f702f19acef30b48f923db8a5cc013f2f02e1fe89a6abf64e694d9bfd061",
+"size": 29363718
+},
+"MIRD/r0.360/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.360s)_3-3-3-8-3-3-3_1m_000.mat": {
+"sha256": "59c06cf9f96ed5f568ae7444c2af6f1aa25ed8e4ebde299c98fa7a7fed4fa2a5",
+"size": 29425446
+},
+"MIRD/r0.360/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.360s)_3-3-3-8-3-3-3_1m_015.mat": {
+"sha256": "a58e8fb84d8a91c59d25c88930a67fd6d6e4b69e135b3bf1cc567808464d70f3",
+"size": 29417307
+},
+"MIRD/r0.360/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.360s)_3-3-3-8-3-3-3_1m_030.mat": {
+"sha256": "0b8bdd9ad505723d52cc5fdbf12518318fdcded6ab5fb1442d9bbbde1caecf68",
+"size": 29441442
+},
+"MIRD/r0.360/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.360s)_3-3-3-8-3-3-3_1m_045.mat": {
+"sha256": "fccddf65c4795f9230f5fda5f2ad82a31bb71a42497d2f6a6ce00e0ed1cea872",
+"size": 29391747
+},
+"MIRD/r0.360/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.360s)_3-3-3-8-3-3-3_1m_060.mat": {
+"sha256": "7673674226c8dd0cf0a71693aec483149a72bdb0f7b82a1642cd6957fd30ef81",
+"size": 29422087
+},
+"MIRD/r0.360/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.360s)_3-3-3-8-3-3-3_1m_075.mat": {
+"sha256": "0168ceb480c7b759fb2bf72b7ffafafdc0d4c789c47a1f62176ac89d620128cc",
+"size": 29403030
+},
+"MIRD/r0.360/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.360s)_3-3-3-8-3-3-3_1m_090.mat": {
+"sha256": "301a32974a4531e9d35ee0900e42fc1aad705dd7b990ec1ac48b2eba17768401",
+"size": 29415833
+},
+"MIRD/r0.360/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.360s)_3-3-3-8-3-3-3_1m_270.mat": {
+"sha256": "c30fb7cb9b624d68108cc259f7fdfe522422a40694283c8d6e648ba0e1a60b13",
+"size": 29422501
+},
+"MIRD/r0.360/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.360s)_3-3-3-8-3-3-3_1m_285.mat": {
+"sha256": "397ec90feeb2b546917a4f24e3c5e11d39c384577865c7abd03ee7e2718d4236",
+"size": 29422014
+},
+"MIRD/r0.360/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.360s)_3-3-3-8-3-3-3_1m_300.mat": {
+"sha256": "5e27bc2d58e2f64c9feafa20d1fbc2084da5ab99751c5f16edd2a987fa130817",
+"size": 29430881
+},
+"MIRD/r0.360/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.360s)_3-3-3-8-3-3-3_1m_315.mat": {
+"sha256": "fb040145d496b71dce5e80a559813038f9b041b8689b86b8e8dccf0c4e054d4e",
+"size": 29409107
+},
+"MIRD/r0.360/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.360s)_3-3-3-8-3-3-3_1m_330.mat": {
+"sha256": "f2b8b71ee37b1043f48159b839953ece85da45cc9329b3f017a48439831ba8d9",
+"size": 29427501
+},
+"MIRD/r0.360/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.360s)_3-3-3-8-3-3-3_1m_345.mat": {
+"sha256": "0cc87d166d40e79a669bdc2d0510c0cb29cf8aa97ca6c6a9fc80d8854c10e338",
+"size": 29404265
+},
+"MIRD/r0.360/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.360s)_3-3-3-8-3-3-3_2m_000.mat": {
+"sha256": "7e0a823cd93faba055d900a9e66b1be8c8102b742cfb007f9f495f28b424cd15",
+"size": 29366874
+},
+"MIRD/r0.360/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.360s)_3-3-3-8-3-3-3_2m_015.mat": {
+"sha256": "f4203049e1649f14975d4ed91669c162528ba174d4b3d1d4b1ca7a6d81f64419",
+"size": 29376653
+},
+"MIRD/r0.360/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.360s)_3-3-3-8-3-3-3_2m_030.mat": {
+"sha256": "09af668cb4e4bd3c84f917a795dd7247ce4a9791c76a74d5d9d38f1fa8a656a9",
+"size": 29385251
+},
+"MIRD/r0.360/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.360s)_3-3-3-8-3-3-3_2m_045.mat": {
+"sha256": "1fb4053b914440ee38174bc251df1c951639a20026390c960443d286af65c6aa",
+"size": 29352136
+},
+"MIRD/r0.360/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.360s)_3-3-3-8-3-3-3_2m_060.mat": {
+"sha256": "42fc8713da787eee98ab86c6ba14a43ca19dec3e5c96f52310634b8fde35b897",
+"size": 29375678
+},
+"MIRD/r0.360/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.360s)_3-3-3-8-3-3-3_2m_075.mat": {
+"sha256": "380899f22ba5661d8b04c088113382e82c8a8526437e074c2a36ab69bdf78fed",
+"size": 29375115
+},
+"MIRD/r0.360/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.360s)_3-3-3-8-3-3-3_2m_090.mat": {
+"sha256": "619629c6b639ce16aeb452e0a802d10e1936370a3122e11b5271f08daef18b5f",
+"size": 29369243
+},
+"MIRD/r0.360/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.360s)_3-3-3-8-3-3-3_2m_270.mat": {
+"sha256": "a825f40e574f82733f38895204ed3363cae4db72673ce4d27d13d3e52245774c",
+"size": 29348222
+},
+"MIRD/r0.360/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.360s)_3-3-3-8-3-3-3_2m_285.mat": {
+"sha256": "a8eb963f87dc13d20657d896c4bbd0d9292a6944d1789f977b3ebd4946e387ac",
+"size": 29388771
+},
+"MIRD/r0.360/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.360s)_3-3-3-8-3-3-3_2m_300.mat": {
+"sha256": "76f620794bb0aca291b52f3b2b840a9b435b4afff3ea2cfef4a95ae6e11d9174",
+"size": 29379696
+},
+"MIRD/r0.360/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.360s)_3-3-3-8-3-3-3_2m_315.mat": {
+"sha256": "bdd2d627923889e1e69ccc205f1e5d3d4a89cccd4d662e7f798c7c5b60c24ad5",
+"size": 29355404
+},
+"MIRD/r0.360/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.360s)_3-3-3-8-3-3-3_2m_330.mat": {
+"sha256": "b522ce721c0693d6e9c7690aabedc9b6c4148a2f1a860f205b3b7ace03706a9d",
+"size": 29353772
+},
+"MIRD/r0.360/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.360s)_3-3-3-8-3-3-3_2m_345.mat": {
+"sha256": "b8e73fc5ae26622283e00522eb3f307e9ba84aff3b4d66baac0e80f54d103aeb",
+"size": 29385386
+},
+"MIRD/r0.610/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.610s)_3-3-3-8-3-3-3_1m_000.mat": {
+"sha256": "f32a38ccea195afc4e45972d3763f454492c2d9595c346b921be34ef2a2c2618",
+"size": 29472693
+},
+"MIRD/r0.610/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.610s)_3-3-3-8-3-3-3_1m_015.mat": {
+"sha256": "f642772ce68d1e8bcb6450f1ce36291d327e9afd56bfbedb12af339e178e6804",
+"size": 29473596
+},
+"MIRD/r0.610/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.610s)_3-3-3-8-3-3-3_1m_030.mat": {
+"sha256": "368fc52feab40b13f252572416445d325d6f26a0addce3126944d24e932df12b",
+"size": 29469390
+},
+"MIRD/r0.610/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.610s)_3-3-3-8-3-3-3_1m_045.mat": {
+"sha256": "2271870b99c772db886611ed79de96f1ceca8c4e203ff8c9b7b585f3ac661450",
+"size": 29448994
+},
+"MIRD/r0.610/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.610s)_3-3-3-8-3-3-3_1m_060.mat": {
+"sha256": "0d1c8ab625f0f93d2ec329074342ffcee0d3e5094d265a9a849178eb09519e82",
+"size": 29447171
+},
+"MIRD/r0.610/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.610s)_3-3-3-8-3-3-3_1m_075.mat": {
+"sha256": "2bf1b48968462ed3481030cbcc44ca24d13d91aae368d2e13d2e7e7fbfaa5110",
+"size": 29442811
+},
+"MIRD/r0.610/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.610s)_3-3-3-8-3-3-3_1m_090.mat": {
+"sha256": "b7d23312d5457c8c938738d7b1fe9e4dd8ce7467488d6cdb7c0c5ccb3aec12e5",
+"size": 29435617
+},
+"MIRD/r0.610/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.610s)_3-3-3-8-3-3-3_1m_270.mat": {
+"sha256": "c0976dce886b76cb8687e6b19587e52b53d2336fb1c8b3bc9c076a66119a315a",
+"size": 29440369
+},
+"MIRD/r0.610/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.610s)_3-3-3-8-3-3-3_1m_285.mat": {
+"sha256": "741071cfbef3b26ac4ba2d50f5f1dc5e8bfee069e4832620952865b4504f5c84",
+"size": 29445759
+},
+"MIRD/r0.610/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.610s)_3-3-3-8-3-3-3_1m_300.mat": {
+"sha256": "7be2e36b5470d841bc8e777b2623386a21a3246d13e47b7f2de0cee25fce3dee",
+"size": 29452107
+},
+"MIRD/r0.610/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.610s)_3-3-3-8-3-3-3_1m_315.mat": {
+"sha256": "0892ff90e78ab7267cc3a96e9be77c0bc5e4df59745ffa4c7e36d838e33c276f",
+"size": 29446894
+},
+"MIRD/r0.610/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.610s)_3-3-3-8-3-3-3_1m_330.mat": {
+"sha256": "0b1613678d15733e9b42a94125481278443b706df2c06bcad328d543c95989b3",
+"size": 29450215
+},
+"MIRD/r0.610/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.610s)_3-3-3-8-3-3-3_1m_345.mat": {
+"sha256": "b9abc9892986b39d57137246b8aeea8bc39a8ec3d2e455f0b57fc5fbff443e67",
+"size": 29462181
+},
+"MIRD/r0.610/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.610s)_3-3-3-8-3-3-3_2m_000.mat": {
+"sha256": "334a47b0019d17742f807d6f84c58f69538c9a2e5c41243ce97488cc0416c6fe",
+"size": 29430408
+},
+"MIRD/r0.610/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.610s)_3-3-3-8-3-3-3_2m_015.mat": {
+"sha256": "880cd339a3467315aec9dda1c8b0935aece634fd0d4d1cc82a3028645db0c721",
+"size": 29432505
+},
+"MIRD/r0.610/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.610s)_3-3-3-8-3-3-3_2m_030.mat": {
+"sha256": "d15fae3400bf05e1f943d7265e57761557afbfd09a7fc25461a8e0db45f5dc09",
+"size": 29422532
+},
+"MIRD/r0.610/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.610s)_3-3-3-8-3-3-3_2m_045.mat": {
+"sha256": "10895b89827235e1ff6f8b2c5700afe2da3fa00660c14c1523a274fc02c907a2",
+"size": 29417402
+},
+"MIRD/r0.610/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.610s)_3-3-3-8-3-3-3_2m_060.mat": {
+"sha256": "827ae3729a007033fe8888c83900ac30b1a918aa15f5b9818122066e48f14a41",
+"size": 29396484
+},
+"MIRD/r0.610/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.610s)_3-3-3-8-3-3-3_2m_075.mat": {
+"sha256": "ebb899d613f557630b901d71ab19b918014b3ad62c0cba813d80e803e5bd7c65",
+"size": 29418832
+},
+"MIRD/r0.610/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.610s)_3-3-3-8-3-3-3_2m_090.mat": {
+"sha256": "7d1bac7bcbe1dc66ba71980316ae707301320c40a69e7d4efde43fb9993dca50",
+"size": 29411309
+},
+"MIRD/r0.610/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.610s)_3-3-3-8-3-3-3_2m_270.mat": {
+"sha256": "c3efd58c9a94ac8f11ccf10fb2794cbb6f9614c7063fb7b9cb63d97c2c8e7f5b",
+"size": 29429290
+},
+"MIRD/r0.610/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.610s)_3-3-3-8-3-3-3_2m_285.mat": {
+"sha256": "c09cd74e8cc298eb2027c13f7471692f5c6cfd0d1f0f2ac5c3aa6e78e66d02b7",
+"size": 29434903
+},
+"MIRD/r0.610/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.610s)_3-3-3-8-3-3-3_2m_300.mat": {
+"sha256": "0ed85a11d871f4c498753ceb00e0bcc5fb0695cabf174f86ac2a95a76037eceb",
+"size": 29384906
+},
+"MIRD/r0.610/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.610s)_3-3-3-8-3-3-3_2m_315.mat": {
+"sha256": "5b8dca89373a80695935bc40419f42055685144b7a5ff89e65eed9d7ffb998b2",
+"size": 29394727
+},
+"MIRD/r0.610/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.610s)_3-3-3-8-3-3-3_2m_330.mat": {
+"sha256": "b8c8d5e40dca1340b7787ed04a7eb173f6d184d32ccad63bce520efd970c0cc8",
+"size": 29407733
+},
+"MIRD/r0.610/Impulse_response_Acoustic_Lab_Bar-Ilan_University_(Reverberation_0.610s)_3-3-3-8-3-3-3_2m_345.mat": {
+"sha256": "1203439564eabce4fee61acded388dc8259e63c50b36d54dd292d87ceaee74e6",
+"size": 29423924
+},
+"dEchorate/dechorate_rir_processed.hdf5": {
+"sha256": "ef59fc523a203e7205e0413cc9f08bdaed9b2c292e72a833bb7690ec823bd488",
+"size": 357238396
+}
+}

@@ -24,6 +24,7 @@ classifiers = [
 io = ["soundfile"]
 torch = ["torch>=2.1"]
 test = ["pytest", "scipy", "pyroomacoustics", "soundfile"]
+eval = ["scipy", "soundfile", "pyroomacoustics", "h5py", "fast-bss-eval", "pystoi"]
 
 [project.urls]
 Repository = "https://github.com/Kimitea/ivacore"
