@@ -7,8 +7,8 @@
 
 Each report holds `id<TAB>error` lines and a `#platform<TAB>name` line (tests/consistency.py). The
 table shows, per check and platform, the largest error over all reports of that platform. CI does
-this in its `consistency` job on every push, shows the table in the run's summary and keeps it as
-the `consistency-table` artifact. `--check` fails when the page no longer matches the checks in
+this in its `consistency` job on every push, shows the table in the run's summary and as the
+check "consistency table" of the commit, and keeps it as the `consistency-table` artifact. `--check` fails when the page no longer matches the checks in
 tests/consistency.py, or when a report set leaves a check unmeasured.
 """
 import argparse
@@ -93,8 +93,8 @@ results is intended.
 - The static musl build of the command (`make cli`): CI builds the command for each platform
   natively. [docs/build.md](build.md) gives the comparison made for the static build.
 
-Made by `tools/consistency_table.py` from {source}; CI makes this table again on every push
-([how](../tools/consistency_table.py)).
+Made by `tools/consistency_table.py` from {source}. CI makes this table again on every push: it is
+the check "consistency table" of each commit on `main` and in pull requests.
 {MARK.format(checks_hash())}
 """
 

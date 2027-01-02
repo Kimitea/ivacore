@@ -47,6 +47,6 @@ results is intended.
 - The static musl build of the command (`make cli`): CI builds the command for each platform
   natively. [docs/build.md](build.md) gives the comparison made for the static build.
 
-Made by `tools/consistency_table.py` from the CI reports; CI makes this table again on every push
-([how](../tools/consistency_table.py)).
+Made by `tools/consistency_table.py` from the CI reports. CI makes this table again on every push: it is
+the check "consistency table" of each commit on `main` and in pull requests.
 <!-- checks: 8528189d46db0124 -->
